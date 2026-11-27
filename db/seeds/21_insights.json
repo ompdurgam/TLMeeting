@@ -1,0 +1,17 @@
+[
+  {"office_id":"cs","kind":"Recurring issue","content":"Drinking water supply in [District] discussed in 4 consecutive meetings with no status change.","confidence":"High","cta":"View history","sources":["#38","#39","#40","#41"]},
+  {"office_id":"cs","kind":"Delay risk","content":"9 action points likely to miss deadline this week (Public Works 5, Health 4).","confidence":"Medium","cta":"View history","sources":["#40","#41"]},
+  {"office_id":"cs","kind":"Stagnant","content":"Rural Development reported 'In progress' on 6 items for 3 meetings.","confidence":"High","cta":"View history","sources":["#39","#40","#41"]},
+  {"office_id":"acs","kind":"Recurring issue","content":"“Complete 4 stretches of the hospital road” has come up in 3 meetings with no closure.","confidence":"High","cta":"View history","sources":["#15","#16","#17"]},
+  {"office_id":"acs","kind":"Delay risk","content":"“Energise pending agricultural pump sets” is likely to miss its deadline.","confidence":"Medium","cta":"View history","sources":["#17"]},
+  {"office_id":"acs","kind":"Stagnant","content":"Water Resources has reported “In Progress” for 3 meetings without figures.","confidence":"High","cta":"View history","sources":["#16","#17"]},
+  {"office_id":"secretary","kind":"Recurring issue","content":"“Reduce contempt cases pending in the High Court” has come up in 3 meetings with no closure.","confidence":"High","cta":"View history","sources":["#24","#25","#26"]},
+  {"office_id":"secretary","kind":"Delay risk","content":"“Publish digitised land records of 2 pending tehsils” is likely to miss its deadline.","confidence":"Medium","cta":"View history","sources":["#26"]},
+  {"office_id":"secretary","kind":"Stagnant","content":"Revenue Establishment has reported “In Progress” for 3 meetings without figures.","confidence":"High","cta":"View history","sources":["#25","#26"]},
+  {"office_id":"collector","kind":"Recurring issue","content":"“Restore drinking water in 12 villages” has come up in 3 meetings with no closure.","confidence":"High","cta":"View history","sources":["#33","#34","#35"]},
+  {"office_id":"collector","kind":"Delay risk","content":"“Complete paddy procurement centre preparations” is likely to miss its deadline.","confidence":"Medium","cta":"View history","sources":["#35"]},
+  {"office_id":"collector","kind":"Stagnant","content":"Public Works Division has reported “In Progress” for 3 meetings without figures.","confidence":"High","cta":"View history","sources":["#34","#35"]},
+  {"office_id":"zp","kind":"Recurring issue","content":"“Complete 420 pending rural houses” has come up in 3 meetings with no closure.","confidence":"High","cta":"View history","sources":["#21","#22","#23"]},
+  {"office_id":"zp","kind":"Delay risk","content":"“Complete community toilets in 22 gram panchayats” is likely to miss its deadline.","confidence":"Medium","cta":"View history","sources":["#23"]},
+  {"office_id":"zp","kind":"Stagnant","content":"Rural Engineering Service has reported “In Progress” for 3 meetings without figures.","confidence":"High","cta":"View history","sources":["#22","#23"]}
+]

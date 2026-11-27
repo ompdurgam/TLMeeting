@@ -1,0 +1,7 @@
+[
+  {"source":"Petitions","days":30,"reminders":"Every 7 days","escalate_after":"7 days overdue","sort_order":0},
+  {"source":"Government letters","days":15,"reminders":"Every 3 days","escalate_after":"3 days overdue","sort_order":1},
+  {"source":"Court cases","days":7,"reminders":"Daily","escalate_after":"1 day overdue","sort_order":2},
+  {"source":"VIP references","days":10,"reminders":"Every 2 days","escalate_after":"2 days overdue","sort_order":3},
+  {"source":"Scheme-related items","days":45,"reminders":"Every 7 days","escalate_after":"7 days overdue","sort_order":4}
+]

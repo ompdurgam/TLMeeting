@@ -1,0 +1,50 @@
+.card {
+  background: var(--ai-bg);
+  border: 1px solid var(--ai-border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: background-color 200ms, border-color 200ms;
+}
+.verified {
+  background: var(--bg-surface);
+  border-color: color-mix(in srgb, var(--st-completed) 45%, var(--border));
+}
+.rejected {
+  flex-direction: row;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-2);
+  padding: 10px 14px;
+}
+.kind {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ai-text);
+}
+.edit {
+  background: var(--bg-surface);
+  border: 1px solid var(--ai-icon);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  outline: none;
+}
+.edit:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ai-icon) 25%, transparent); }
+.undo {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary-600);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.undo:hover { text-decoration: underline; }

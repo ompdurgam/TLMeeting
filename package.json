@@ -1,0 +1,57 @@
+{
+  "name": "tl-portal",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src scripts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm run check:colors && npm run check:secrets && npm test",
+    "test": "node --test --experimental-strip-types tests/*.test.mjs",
+    "users:uat": "node scripts/users.mjs uat",
+    "users:admin": "node scripts/users.mjs admin",
+    "office:create": "node scripts/db/create-office.mjs",
+    "db:backup": "node scripts/db/backup.mjs",
+    "db:restore": "node scripts/db/restore.mjs",
+    "db:migrate": "node scripts/db/migrate.mjs",
+    "db:seed": "node scripts/db/seed.mjs",
+    "db:reset": "node scripts/db/seed.mjs --reset",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:colors": "node scripts/check-colors.mjs",
+    "test:uat": "node tests/uat/security.mjs && node tests/uat/lifecycle.mjs psharma.tl rmenon.cs akumar.rev gpillai.nic"
+  },
+  "dependencies": {
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^6.5.0",
+    "@mui/material": "^6.5.0",
+    "@mui/material-nextjs": "^6.5.0",
+    "@tanstack/react-query": "^5.108.3",
+    "mysql2": "^3.24.6",
+    "next": "15.5.29",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "^8.5.10"
+  }
+}

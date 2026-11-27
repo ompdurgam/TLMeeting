@@ -1,0 +1,6 @@
+[
+  {"setting_key":"today","payload":{"date":"20-11-2026","weekday":"Friday"}},
+  {"setting_key":"ai","payload":{"enabled":true,"vocabulary":["Collector","Tahsildar","Panchayat","MGNREGA","PMAY-G","Jal Jeevan","NH-66","e-Office"]}},
+  {"setting_key":"demoIdentities","payload":{"dept":"akumar.rev","admin":"gpillai.nic"}},
+  {"setting_key":"templateSample","payload":{"officer":"Officer A. Kumar","ap_id":"AP-2026-0412","title":"Land acquisition for NH-66 bypass","deadline":"24-11-2026","days":"6","next_level":"Secretary","escalation_date":"25-11-2026","meeting_no":"42","date":"24-11-2026","time":"11:00 AM","count":"9","cutoff":"22-11-2026, 05:00 PM"}}
+]

@@ -1,0 +1,29 @@
+# One portal in Docker, using the MySQL on this computer. UAT and production run from this same file:
+# deploy/deploy.sh sets PORTAL_ENV, PORTAL_IMAGE, PORTAL_PORT and ENV_FILE, and the project name keeps their volumes apart.
+# Put a reverse proxy with HTTPS in front (deploy/nginx.conf).
+name: tlportal-${PORTAL_ENV:?uat or production}
+services:
+  portal:
+    image: ${PORTAL_IMAGE:?the image to run}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    env_file: ["${ENV_FILE:?the settings of this environment}"]
+    environment:
+      # These win over the file, so a file from the other environment cannot be used by mistake
+      APP_ENV: ${PORTAL_ENV}
+      UPLOAD_DIR: /data/uploads
+      BACKUP_DIR: /data/backups
+    volumes: ["data:/data"]
+    tmpfs: ["/tmp", "/app/.next/cache"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    ports: ["127.0.0.1:${PORTAL_PORT:-3000}:3000"]
+    logging:
+      driver: json-file
+      options: { max-size: 20m, max-file: "10" }
+volumes:
+  data:

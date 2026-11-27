@@ -1,0 +1,22 @@
+{
+  "id": "example",
+  "level": "District",
+  "designation": "District Collector",
+  "officer": "Name of the officer",
+  "jurisdiction": "Name of the district",
+  "org": "Collectorate, Name of the district",
+  "scope": "District-level TL meetings with all line departments",
+  "meetingName": "District TL Review",
+  "code": "DCX",
+  "sectionOfficer": "Name of the section officer",
+  "sectionDesignation": "TL Section Officer",
+  "reportsTo": "Divisional Commissioner",
+  "headTitle": "District Officer",
+  "venues": ["Collectorate Meeting Hall"],
+  "ladder": ["Field officer", "District officer", "Additional Collector", "Chair"],
+  "firstMeeting": { "date": "2026-12-07", "time": "11:00 AM" },
+  "departments": [
+    { "id": "health", "name": "District Health Office", "nameHi": "जिला स्वास्थ्य कार्यालय", "short": "Health", "hod": "Name of the officer", "nodal": "Name of the nodal officer" },
+    { "id": "edu", "name": "District Education Office", "nameHi": "जिला शिक्षा कार्यालय", "short": "Education", "hod": "Name of the officer" }
+  ]
+}

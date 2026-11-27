@@ -1,0 +1,10 @@
+.page { min-height: 70dvh; max-width: 560px; margin: 0 auto; padding: 64px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.page :global(.h1), .page h1 { margin: 0; }
+.page p { margin: 0; }
+.code { font-size: 4rem; font-weight: 800; line-height: 1; color: var(--primary-600); letter-spacing: -0.03em; }
+.codeErr { composes: code; color: var(--st-overdue); }
+.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-sm); font-weight: 600; font-size: 0.875rem; text-decoration: none; }
+.primary { background: var(--primary-600); color: var(--on-primary); }
+.primary:hover { background: var(--primary-700); }
+.secondary { border: 1px solid var(--border-strong); color: var(--primary-600); background: var(--bg-surface); }
+.ref { font-family: var(--font-mono, monospace); font-size: 0.75rem; padding: 4px 8px; border-radius: var(--r-sm); background: var(--bg-subtle); color: var(--text-2); }

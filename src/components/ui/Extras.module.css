@@ -1,0 +1,53 @@
+/* Stepper */
+.stepper { list-style: none; display: flex; gap: 8px; counter-reset: s; }
+.step { flex: 1 1 0; min-width: 0; position: relative; }
+.step:not(:last-child)::after {
+  content: ""; position: absolute; top: 17px; left: calc(36px + 8px); right: 8px; height: 2px; background: var(--border); z-index: 0;
+}
+.done:not(:last-child)::after { background: var(--st-completed); }
+.stepBtn { display: flex; align-items: flex-start; gap: 10px; text-align: left; position: relative; z-index: 1; padding-right: 8px; background: transparent; }
+.stepDot {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.875rem;
+  background: var(--bg-surface); border: 2px solid var(--border-strong); color: var(--text-2);
+}
+.done .stepDot { background: var(--st-completed); border-color: var(--st-completed); color: var(--on-dark); }
+.current .stepDot { background: var(--primary-600); border-color: var(--primary-600); color: var(--on-primary); box-shadow: 0 0 0 4px var(--primary-50); }
+.stepLabel { font-size: 0.875rem; font-weight: 600; color: var(--text-2); padding-top: 7px; background: var(--bg-surface); padding: 7px 8px 0 12px; margin-left: -10px; }
+.current .stepLabel { color: var(--text-1); }
+button.stepBtn:hover .stepLabel { color: var(--primary-600); text-decoration: underline; }
+@media (max-width: 960px) { .stepLabel { display: none; } }
+
+/* Channel */
+.channel { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+.ch_WhatsApp svg { color: var(--wa-icon); }
+.ch_SMS svg { color: var(--st-progress); }
+.ch_Email svg { color: var(--accent-500); }
+.ch_IVR svg { color: var(--st-escalated); }
+
+.delivery { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.read { color: var(--primary-600); }
+
+/* WhatsApp phone */
+.phone {
+  width: 100%; max-width: 340px; border-radius: 24px; overflow: hidden;
+  border: 8px solid var(--phone-frame); background: var(--wa-chat); box-shadow: var(--e2);
+}
+.phoneBar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--wa-bar); color: var(--on-dark); }
+.waAvatar { width: 32px; height: 32px; border-radius: 50%; background: var(--wa-green); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.waName { font-size: 0.8125rem; font-weight: 700; }
+.waSub { font-size: 0.6875rem; opacity: 0.8; }
+.chat { padding: 14px 12px 18px; display: flex; flex-direction: column; gap: 6px; min-height: 220px;
+  background-image: radial-gradient(color-mix(in srgb, var(--shadow) 4%, transparent) 1px, transparent 1px); background-size: 12px 12px; }
+.bubble { background: var(--on-dark); color: var(--wa-text); border-radius: 0 10px 10px 10px; padding: 8px 10px 18px; position: relative; max-width: 92%; box-shadow: 0 1px 1px color-mix(in srgb, var(--shadow) 12%, transparent); }
+.bubbleText { font-size: 0.8125rem; line-height: 1.45; white-space: pre-wrap; }
+.bubbleTime { position: absolute; right: 8px; bottom: 3px; font-size: 0.625rem; color: var(--wa-meta); }
+.waButtons { display: flex; flex-direction: column; gap: 4px; max-width: 92%; }
+.waButtons span { background: var(--on-dark); color: var(--wa-teal); text-align: center; font-size: 0.8125rem; font-weight: 600; padding: 8px; border-radius: 8px; box-shadow: 0 1px 1px color-mix(in srgb, var(--shadow) 12%, transparent); }
+
+/* Tracker dots */
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.dotOk { background: var(--st-completed-fill); }
+.dotPart { background: var(--st-due-fill); }
+.dotNone { background: var(--st-overdue-fill); }

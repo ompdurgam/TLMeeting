@@ -1,0 +1,200 @@
+@layer reset, theme, base, mui, components, utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-primary-700: var(--primary-700);
+  --color-primary-600: var(--primary-600);
+  --color-primary-500: var(--primary-500);
+  --color-primary-100: var(--primary-100);
+  --color-primary-50: var(--primary-50);
+  --color-on-primary: var(--on-primary);
+
+  --color-accent-500: var(--accent-500);
+  --color-accent-50: var(--accent-50);
+  --color-accent-fill: var(--accent-fill);
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-sunken: var(--bg-sunken);
+  --color-bd: var(--border);
+  --color-bd-strong: var(--border-strong);
+
+  --color-t1: var(--text-1);
+  --color-t2: var(--text-2);
+  --color-t3: var(--text-3);
+
+  --color-st-completed: var(--st-completed);
+  --color-st-completed-bg: var(--st-completed-bg);
+  --color-st-completed-fill: var(--st-completed-fill);
+  --color-st-due: var(--st-due);
+  --color-st-due-bg: var(--st-due-bg);
+  --color-st-due-fill: var(--st-due-fill);
+  --color-st-overdue: var(--st-overdue);
+  --color-st-overdue-bg: var(--st-overdue-bg);
+  --color-st-overdue-fill: var(--st-overdue-fill);
+  --color-st-escalated: var(--st-escalated);
+  --color-st-escalated-bg: var(--st-escalated-bg);
+  --color-st-escalated-fill: var(--st-escalated-fill);
+  --color-st-notstarted: var(--st-notstarted);
+  --color-st-notstarted-bg: var(--st-notstarted-bg);
+  --color-st-progress: var(--st-progress);
+  --color-st-progress-bg: var(--st-progress-bg);
+  --color-st-progress-fill: var(--st-progress-fill);
+
+  --color-ai-bg: var(--ai-bg);
+  --color-ai-border: var(--ai-border);
+  --color-ai-icon: var(--ai-icon);
+  --color-ai-text: var(--ai-text);
+  --color-on-ai: var(--on-ai);
+
+  --color-recording: var(--recording);
+}
+
+/* =========================================================================
+   TL Meeting Management Portal — design system
+   Tokens from spec PART B. Light / Dark / High-contrast. rem-based so the
+   A− / A / A+ toggle (html font-size) scales everything.
+   ========================================================================= */
+
+:root {
+  --scale: 1;
+
+  /* Shape & depth (colours come from theme/colors.ts) */
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-full: 999px;
+  --e1: 0 1px 2px color-mix(in srgb, var(--shadow) 5%, transparent);
+  --e2: 0 2px 8px color-mix(in srgb, var(--shadow) 9%, transparent);
+  --e3: 0 8px 24px color-mix(in srgb, var(--shadow) 16%, transparent);
+  --hero: var(--hero-from);
+
+  /* Layout */
+  --gap: 24px;
+  --gap-s: 16px;
+  --header-h: 64px;
+  --sidebar-w: 256px;
+  --sidebar-w-collapsed: 72px;
+  --page-w: 1600px;
+
+  --font: var(--font-latin-ext), var(--font-devanagari), var(--font-latin), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-contrast="high"] { --e1: none; --e2: 0 0 0 1px var(--border-strong); }
+
+@layer reset {
+* { box-sizing: border-box; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+svg { flex-shrink: 0; }
+img { max-width: 100%; display: block; }
+
+}
+
+
+html {
+  font-size: calc(16px * var(--scale));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-1);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
+:is(input, textarea):focus-visible { outline: none; }
+
+::selection { background: var(--primary-100); }
+
+/* Skip link (GIGW) */
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 100;
+  background: var(--primary-600); color: var(--on-primary);
+  padding: 10px 16px; border-radius: var(--r-sm); font-weight: 600;
+  transition: top 120ms;
+}
+.skip-link:focus { top: 12px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Type scale (B3) ---------- */
+.display { font-size: 2.25rem; line-height: 2.75rem; font-weight: 700; letter-spacing: -0.01em; }
+.h1 { font-size: 1.75rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.h2 { font-size: 1.375rem; line-height: 1.875rem; font-weight: 600; }
+.h3 { font-size: 1.125rem; line-height: 1.625rem; font-weight: 600; }
+.body-l { font-size: 1rem; line-height: 1.5rem; }
+.body-m { font-size: 0.875rem; line-height: 1.25rem; }
+.label { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+.caption { font-size: 0.75rem; line-height: 1rem; }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.strong { font-weight: 600; }
+.mono { font-variant-numeric: tabular-nums; }
+.c-overdue { color: var(--st-overdue); }
+.c-completed { color: var(--st-completed); }
+.c-escalated { color: var(--st-escalated); }
+.c-due { color: var(--st-due); }
+.c-primary { color: var(--primary-600); }
+.c-ai { color: var(--ai-icon); }
+
+/* ---------- Layout helpers ---------- */
+.stack { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; }
+.wrap { flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; min-width: 0; }
+.g4 { gap: 4px; } .g8 { gap: 8px; } .g12 { gap: 12px; } .g16 { gap: 16px; } .g24 { gap: 24px; }
+
+.grid { display: grid; gap: var(--gap); }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 960px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cols-8-4 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+/* A column of cards beside a taller card: the last card fills the leftover height */
+.side { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.side > .fill { flex: 1; }
+/* One row: search and filters left, view switch right */
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.toolbar > .search { flex: 1 1 260px; max-width: 420px; }
+.toolbar > .end { margin-left: auto; }
+@media (max-width: 1280px) {
+  .cols-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .cols-2, .cols-3, .cols-8-4 { grid-template-columns: minmax(0, 1fr); }
+  .cols-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.divider { height: 1px; background: var(--border); width: 100%; }
+
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-sunken) 0%, var(--bg-subtle) 50%, var(--bg-sunken) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+  border-radius: var(--r-sm);
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+@media print { .no-print { display: none !important; } }
+
+/* Hindi is put in place just after load; hold the first paint for it, but never for long */
+html[lang="hi"]:not([data-i18n]) body { visibility: hidden; animation: i18n-reveal 0s linear 1.5s forwards; }
+@keyframes i18n-reveal { to { visibility: visible; } }

@@ -1,0 +1,7 @@
+[
+  {"id":"reminder_due","name":"Deadline reminder","channel":"WhatsApp","status":"Approved","body":"Dear {{officer}}, action point {{ap_id}} \"{{title}}\" is due on {{deadline}}. Please update the status on the TL portal.","sort_order":0},
+  {"id":"overdue_alert","name":"Overdue alert","channel":"WhatsApp","status":"Approved","body":"{{ap_id}} is overdue by {{days}} days. This will be escalated to {{next_level}} on {{escalation_date}}.","sort_order":1},
+  {"id":"agenda_published","name":"Agenda published","channel":"WhatsApp","status":"Pending","body":"TL Meeting #{{meeting_no}} on {{date}} at {{time}}. Your department has {{count}} items. Submit updates by {{cutoff}}.","sort_order":2},
+  {"id":"sms_reminder","name":"SMS reminder","channel":"SMS","status":"Approved","body":"TL portal: {{ap_id}} due {{deadline}}. Update at tl.[state].gov.in -[STATE]GOV","sort_order":3},
+  {"id":"proceedings","name":"Proceedings issued","channel":"Email","status":"Approved","body":"Proceedings of TL Meeting #{{meeting_no}} held on {{date}} are attached. Your department has {{count}} action points.","sort_order":4}
+]
