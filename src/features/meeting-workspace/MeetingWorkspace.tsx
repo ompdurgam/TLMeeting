@@ -79,6 +79,8 @@ export default function MeetingWorkspace({
     last,
     lines,
     decisions,
+    paras,
+    content,
     isState,
     departmentItems,
     audit: log,
@@ -100,7 +102,7 @@ export default function MeetingWorkspace({
   const staff = role === "section" || role === "chair";
 
   const blocked = (id: Tab): string | undefined => {
-    if (onlyDept && (id === "transcript" || id === "audit" || id === "review" || id === "live"))
+    if (onlyDept && (id === "audit" || id === "review" || id === "live"))
       return "Not available to department officers";
     if (id === "live" && !staff) return "For the Chair and the Meeting Section";
     if (id === "live" && demo && meeting.id !== next.id) return `The sample live session is meeting #${next.no}`;
@@ -149,17 +151,21 @@ export default function MeetingWorkspace({
       ? created.agenda.filter((a) => !onlyDept || a.dept === onlyDept)
       : onlyDept
         ? departmentItems.map((i) => ({
-            no: i.agendaNo,
-            title: i.title,
-            dept: onlyDept,
-            minutes: 6,
-            used: undefined as number | undefined,
-            fileNo: i.fileNo,
-          }))
+          no: i.agendaNo,
+          title: i.title,
+          dept: onlyDept,
+          minutes: 6,
+          used: undefined as number | undefined,
+          fileNo: i.fileNo,
+        }))
         : agenda;
 
+  const ownAgendaNos = new Set(agendaRows.map((a) => a.no));
   const matchAgenda = (l: (typeof lines)[number]): { no: number; title: string } | null => {
-    if (l.agendaNo) return { no: l.agendaNo, title: l.agendaTitle ?? "" };
+    if (l.agendaNo) {
+      if (onlyDept && !ownAgendaNos.has(l.agendaNo)) return null;
+      return { no: l.agendaNo, title: l.agendaTitle ?? "" };
+    }
     const words = l.text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3);
     if (!words.length || !agendaRows.length) return null;
     let best: { no: number; title: string; score: number } | null = null;
@@ -171,7 +177,9 @@ export default function MeetingWorkspace({
     return best ? { no: best.no, title: best.title } : null;
   };
 
-  const taggedLines = lines.map((l) => ({ ...l, matchedAgenda: matchAgenda(l) }));
+  const taggedLines = lines
+    .map((l) => ({ ...l, matchedAgenda: matchAgenda(l) }))
+    .filter((l) => !onlyDept || (l.matchedAgenda !== null && ownAgendaNos.has(l.matchedAgenda.no)));
   const shown = taggedLines.filter(
     (l) =>
       (speaker === "All speakers" || l.who === speaker) &&
@@ -197,10 +205,10 @@ export default function MeetingWorkspace({
     ...(created || !held || !demo
       ? []
       : [
-          sample(meeting.date, "01:52 PM", "Recording processed", "Processing", "Ready for Review"),
-          sample(meeting.date, "11:02 AM", "Recording started", "Agenda Published", "Live"),
-          sample(meeting.date, "09:30 AM", "Agenda published", "Scheduled", "Agenda Published"),
-        ]),
+        sample(meeting.date, "01:52 PM", "Recording processed", "Processing", "Ready for Review"),
+        sample(meeting.date, "11:02 AM", "Recording started", "Agenda Published", "Live"),
+        sample(meeting.date, "09:30 AM", "Agenda published", "Scheduled", "Agenda Published"),
+      ]),
   ];
 
   return (
@@ -212,9 +220,8 @@ export default function MeetingWorkspace({
         ]}
         title={`#${meeting.no} · ${meeting.title}`}
         status={<MeetingStatusChip status={status} />}
-        description={`${meeting.date} · ${meeting.time} · ${meeting.venue}${
-          meeting.vc ? ` + ${meeting.vc}` : ""
-        } · Chair: ${meeting.chair}`}
+        description={`${meeting.date} · ${meeting.time} · ${meeting.venue}${meeting.vc ? ` + ${meeting.vc}` : ""
+          } · Chair: ${meeting.chair}`}
         actions={
           staff && !held && status !== "Processing" && (!demo || meeting.id === next.id) ? (
             <>
@@ -250,29 +257,49 @@ export default function MeetingWorkspace({
                     verifiedBy={`${office.section.officer}, ${today.date}`}
                     ai
                   >
-                    <ol className="space-y-3 list-decimal pl-5 text-sm">
-                      {mine.map((d) => (
-                        <li key={d.text} className="pl-1">
-                          <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <span className="text-t1">{d.text}</span>
-                            {onlyDept ? (
-                              <span className="text-xs text-t3">Source {d.ts}</span>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPos(toSec(d.ts));
-                                  setTab("transcript");
-                                }}
-                                className="shrink-0 font-mono text-xs font-semibold text-primary-600 hover:underline cursor-pointer"
-                              >
-                                Source {d.ts}
-                              </button>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
+                    {mine.length === 0 ? (
+                      <div className="flex flex-col gap-3 text-sm text-t2">
+                        <p>
+                          {onlyDept
+                            ? "No separate decisions were recorded for your department in this meeting."
+                            : "No key decisions were recorded for this meeting."}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {status === "Proceedings Issued" && (
+                            <Button size="s" variant="secondary" onClick={() => setTab("proceedings")}>
+                              View meeting summary
+                            </Button>
+                          )}
+                          {points.length > 0 && (
+                            <Button size="s" variant="secondary" onClick={() => setTab("actions")}>
+                              View action points ({points.length})
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <ol className="space-y-3 list-decimal pl-5 text-sm">
+                        {mine.map((d, idx) => (
+                          <li key={`${d.ts}-${idx}`} className="pl-1">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <span className="text-t1">{d.text}</span>
+                              {d.ts && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPos(toSec(d.ts));
+                                    setTab("transcript");
+                                  }}
+                                  className="shrink-0 font-mono text-xs font-semibold text-primary-600 hover:underline cursor-pointer"
+                                >
+                                  Source {d.ts}
+                                </button>
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
                   </Card>
                 ) : (
                   <Card title="Preparation">
@@ -309,32 +336,32 @@ export default function MeetingWorkspace({
                   <dl className="divide-y divide-bd text-sm">
                     {(held
                       ? [
-                          ["Duration", "2 h 14 min"],
-                          [
-                            "Agenda items",
-                            onlyDept
-                              ? `${agendaRows.length} for your department`
-                              : isState
-                                ? "18 of 18 discussed"
-                                : `${agendaTotal} of ${agendaTotal} discussed`,
-                          ],
-                          ["Decisions", String(onlyDept || !isState ? mine.length : 12)],
-                          ["Action points", onlyDept ? String(points.length) : String(meeting.actionPoints)],
-                          ["Departments", String(meeting.departments)],
-                          [
-                            "Attendance",
-                            isState ? "26 of 28 (93%)" : `${departments.length} of ${departments.length}`,
-                          ],
-                        ]
+                        ["Duration", "2 h 14 min"],
+                        [
+                          "Agenda items",
+                          onlyDept
+                            ? `${agendaRows.length} for your department`
+                            : isState
+                              ? "18 of 18 discussed"
+                              : `${agendaTotal} of ${agendaTotal} discussed`,
+                        ],
+                        ["Decisions", String(onlyDept || !isState ? mine.length : 12)],
+                        ["Action points", onlyDept ? String(points.length) : String(meeting.actionPoints)],
+                        ["Departments", String(meeting.departments)],
+                        [
+                          "Attendance",
+                          isState ? "26 of 28 (93%)" : `${departments.length} of ${departments.length}`,
+                        ],
+                      ]
                       : [
-                          ["Agenda items", onlyDept || created ? String(agendaRows.length) : String(agendaTotal)],
-                          ["Departments", String(meeting.departments)],
-                          [
-                            "Planned time",
-                            created ? `${created.agenda.reduce((n, a) => n + a.minutes, 0)} minutes` : "2 hours",
-                          ],
-                          ["Mode", meeting.vc ? `In person + ${meeting.vc}` : "In person"],
-                        ]
+                        ["Agenda items", onlyDept || created ? String(agendaRows.length) : String(agendaTotal)],
+                        ["Departments", String(meeting.departments)],
+                        [
+                          "Planned time",
+                          created ? `${created.agenda.reduce((n, a) => n + a.minutes, 0)} minutes` : "2 hours",
+                        ],
+                        ["Mode", meeting.vc ? `In person + ${meeting.vc}` : "In person"],
+                      ]
                     ).map(([k, v]) => (
                       <div key={k} className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
                         <dt className="text-xs font-medium text-t2">{k}</dt>
@@ -410,13 +437,12 @@ export default function MeetingWorkspace({
                           <td className="px-4 py-3 whitespace-nowrap">
                             {!held ? (
                               <span
-                                className={`font-semibold ${
-                                  u?.state === "Submitted"
+                                className={`font-semibold ${u?.state === "Submitted"
                                     ? "text-st-completed"
                                     : u?.state === "Partial"
                                       ? "text-st-due"
                                       : "text-st-overdue"
-                                }`}
+                                  }`}
                               >
                                 {u?.state ?? "Not submitted"}
                               </span>
@@ -467,7 +493,11 @@ export default function MeetingWorkspace({
           {tab === "transcript" && (
             <Card
               title="Recording and transcript"
-              subtitle="Original transcript, kept separately from AI-drafted text."
+              subtitle={
+                onlyDept
+                  ? `Transcript lines associated with ${deptById(onlyDept).short}'s agenda items.`
+                  : "Original transcript, kept separately from AI-drafted text."
+              }
             >
               <div className="flex flex-col gap-4">
                 {demo && (
@@ -498,7 +528,7 @@ export default function MeetingWorkspace({
                     onChange={(e) => setSpeaker(e.target.value)}
                     className="h-9 rounded-lg border border-bd-strong bg-surface px-3 text-xs font-medium text-t1 cursor-pointer"
                   >
-                    {["All speakers", ...Array.from(new Set(lines.map((l) => l.who)))].map((o) => (
+                    {["All speakers", ...Array.from(new Set(taggedLines.map((l) => l.who)))].map((o) => (
                       <option key={o}>{o}</option>
                     ))}
                   </select>
@@ -525,9 +555,8 @@ export default function MeetingWorkspace({
                     <article
                       key={l.t}
                       id={active === l.t ? "active-line" : undefined}
-                      className={`flex items-start gap-3 rounded-lg border p-3 ${
-                        active === l.t ? "border-primary-500/60 bg-primary-50/40" : "border-bd bg-subtle/40"
-                      }`}
+                      className={`flex items-start gap-3 rounded-lg border p-3 ${active === l.t ? "border-primary-500/60 bg-primary-50/40" : "border-bd bg-subtle/40"
+                        }`}
                     >
                       <button
                         type="button"
@@ -580,27 +609,91 @@ export default function MeetingWorkspace({
           )}
 
           {tab === "proceedings" && (
-            <Card title="Proceedings">
+            <Card title="Proceedings & Meeting Summary">
               {status === "Proceedings Issued" ? (
-                <div className="flex flex-col gap-3">
-                  <div className="flex flex-wrap items-center gap-4 rounded-xl border border-bd bg-subtle p-4">
+                <div className="flex flex-col gap-5">
+                  <div className="flex flex-wrap items-center gap-4 rounded-xl border border-bd bg-subtle p-4 print:hidden">
                     <FileText size={30} className="shrink-0 text-primary-600" aria-hidden />
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="text-sm font-bold text-t1">
-                        {onlyDept
-                          ? `Extract for ${deptById(onlyDept).name}`
-                          : `${office.code}-MEET-2026-0${meeting.no}-proceedings.pdf`}
+                        {`${office.code}-MEET-${meeting.no}-summary.pdf`}
                       </span>
                       <span className="text-xs text-t2">{`Approved by ${office.officer}, ${office.designation}`}</span>
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-st-completed">
-                        <ShieldCheck size={13} aria-hidden /> Approval recorded in the audit log
+                        <ShieldCheck size={13} aria-hidden /> Entire meeting summary available to all participants
                       </span>
                     </div>
                     <Button variant="secondary" icon={Download} onClick={() => window.print()}>
                       Print / save PDF
                     </Button>
                   </div>
-                  <span className="inline-flex items-center gap-2 text-xs text-t2">
+
+                  {/* Entire Meeting Summary (included in Print / Save PDF for all participants) */}
+                  <div className="flex flex-col gap-5 rounded-xl border border-bd bg-surface p-5">
+                    <div className="border-b border-bd pb-3">
+                      <h3 className="text-base font-bold text-t1">{`TL Meeting #${meeting.no} · ${meeting.title}`}</h3>
+                      <p className="text-xs text-t2">
+                        {`${meeting.date} · ${meeting.time} · ${meeting.venue} · Chair: ${meeting.chair}`}
+                      </p>
+                    </div>
+
+                    {(created?.agenda ?? agenda).length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-t2">Agenda Items</h4>
+                        <ol className="divide-y divide-bd rounded-lg border border-bd">
+                          {(created?.agenda ?? agenda).map((a) => (
+                            <li key={a.no} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
+                              <span className="text-t1">
+                                <strong className="font-mono text-xs text-primary-700">#{a.no}</strong> {a.title}
+                              </span>
+                              <DeptTag name={deptById(a.dept).short} color={deptById(a.dept).color} />
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+
+                    {(paras.filter((p) => p.state !== "rejected").length > 0 || (content.summary?.length ?? 0) > 0) && (
+                      <div className="flex flex-col gap-2">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-t2">Key Points of Discussion</h4>
+                        <div className="space-y-2.5">
+                          {paras
+                            .filter((p) => p.state !== "rejected")
+                            .map((p) => (
+                              <div key={p.id} className="rounded-lg border border-bd bg-subtle/60 p-3">
+                                <p className="text-xs font-semibold text-primary-700">{p.section}</p>
+                                <p className="mt-1 text-sm text-t1 whitespace-pre-line">{p.text}</p>
+                              </div>
+                            ))}
+                          {paras.filter((p) => p.state !== "rejected").length === 0 &&
+                            content.summary?.map((s, idx) => (
+                              <div key={idx} className="rounded-lg border border-bd bg-subtle/60 p-3">
+                                <p className="text-sm text-t1">{s}</p>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {decisions.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-t2">Decisions & Action Points</h4>
+                        <ul className="divide-y divide-bd rounded-lg border border-bd">
+                          {decisions.map((d, idx) => (
+                            <li key={`${d.ts}-${idx}`} className="flex flex-col gap-1 px-3 py-2.5 text-sm">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-medium text-t1">{d.text}</span>
+                                <DeptTag name={deptById(d.dept).short} color={deptById(d.dept).color} />
+                              </div>
+                              {d.ts && <span className="text-xs text-t2 font-mono">{d.ts}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  <span className="inline-flex items-center gap-2 text-xs text-t2 print:hidden">
                     <AiBadge compact /> Verified by the TL Section and approved by the Chair.
                   </span>
                 </div>

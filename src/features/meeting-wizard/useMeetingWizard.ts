@@ -5,16 +5,17 @@ import { api } from "@/lib/apiClient";
 import { addDays, to12Hour, to24Hour, toIso } from "@/lib/dates";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { ActionPoint, Department } from "@/types/domain";
+import type { Department } from "@/types/domain";
+import type { PortalActionPoint } from "@/types/portal";
 
 export const DURATIONS: Record<string, number> = { "1 hour": 60, "1 hour 30 minutes": 90, "2 hours": 120, "3 hours": 180 };
 export const STEPS = ["Details", "Participants", "Agenda", "Reminders & updates", "Review & publish"];
 
 export type Item = { id: string; title: string; dept: string; minutes: number; source: "Auto" | "AI" | "Manual"; include: boolean };
 
-const itemsFrom = (list: ActionPoint[]): Item[] =>
+const itemsFrom = (list: PortalActionPoint[]): Item[] =>
   list
-    .filter((a) => a.status !== "Completed")
+    .filter((a) => a.status !== "Completed" && a.status !== "No Further Action Required" && a.stage !== "Closed")
     .map((a) => ({ id: a.id, title: a.title, dept: a.dept, minutes: a.daysLeft < -30 ? 10 : 6, source: "Auto" as const, include: true }));
 
 const contactsFor = (list: Department[], isState: boolean, headTitle: string): Record<string, { officer: string; designation: string; mobile: string; wa: string; email: string }> =>
@@ -65,7 +66,17 @@ export function useMeetingWizard() {
   const [selected, setSelected] = useState<string[]>(departments.map((d) => d.id));
   const [attendance, setAttendance] = useState<"mandatory" | "optional">("mandatory");
   // Step 3
-  const [items, setItems] = useState<Item[]>(() => itemsFrom(w.actionPoints.filter((a) => a.chairLevel)));
+  const carryForwardSource = useMemo(
+    () => (w.demo ? w.actionPoints.filter((a) => a.chairLevel) : w.actionPoints),
+    [w.demo, w.actionPoints],
+  );
+  const [items, setItems] = useState<Item[]>(() => itemsFrom(carryForwardSource));
+  useEffect(() => {
+    setItems((prev) => {
+      if (prev.length > 0) return prev;
+      return itemsFrom(carryForwardSource);
+    });
+  }, [carryForwardSource]);
   const [groupByDept, setGroupByDept] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [manual, setManual] = useState({ title: "", dept: departments[0]?.id ?? "", minutes: "6" });

@@ -2,14 +2,20 @@
 
 import { usePortal } from "@/providers/PortalProvider";
 import type { AgendaItem, OfficeContent, PortalActionPoint } from "@/types/portal";
+import Attachments from "@/components/records/Attachments";
 import { Circle, ImageIcon, MapPin } from "@/components/icons";
 import { Progress } from "@/components/ui/Card";
 import { StatusChip } from "@/components/ui/Chips";
 
 export function RecordedItemContext({ item }: { item?: AgendaItem }) {
-  const { deptById, actionPoints } = usePortal();
-  const ap = actionPoints.find((a) => a.title === item?.title);
+  const { deptById, actionPoints, departmentItems } = usePortal();
+  const ap =
+    actionPoints.find((a) => a.title === item?.title && a.dept === item?.dept) ??
+    actionPoints.find((a) => a.title === item?.title);
   if (!item || !ap) return <p className="text-sm text-t2">No earlier record for this item.</p>;
+  const deptItem = departmentItems.find((d) => d.id === ap.id);
+  const atrRemark = deptItem?.remark?.trim();
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
@@ -17,16 +23,42 @@ export function RecordedItemContext({ item }: { item?: AgendaItem }) {
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip status={ap.status} />
           <span className="font-mono text-xs text-t3">{ap.id}</span>
+          {ap.deadline && <span className="text-xs text-t2">· Due {ap.deadline}</span>}
         </div>
       </div>
+
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold text-t2">Previous instructions</span>
-        <ul className="space-y-2 text-xs text-t1">
-          <li className="rounded-lg border border-bd bg-subtle p-2.5">
-            <strong className="text-primary-700">{ap.meeting}</strong> {ap.lastInstruction}
-          </li>
-        </ul>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-t2">Action taken / Department ATR</span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              deptItem?.updated ? "bg-st-completed-bg text-st-completed" : "bg-subtle text-t3"
+            }`}
+          >
+            {deptItem?.updated ? "Submitted" : "Pending"}
+          </span>
+        </div>
+        <div className="rounded-lg border border-bd bg-subtle p-2.5 text-xs text-t1 leading-relaxed">
+          {atrRemark || <span className="text-t3">No ATR response submitted by the department yet.</span>}
+        </div>
       </div>
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs font-semibold text-t2">Uploaded documents</span>
+        <Attachments actionPoint={ap.id} readOnly />
+      </div>
+
+      {ap.lastInstruction && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold text-t2">Previous instructions</span>
+          <ul className="space-y-2 text-xs text-t1">
+            <li className="rounded-lg border border-bd bg-subtle p-2.5">
+              <strong className="text-primary-700">{ap.meeting}</strong> {ap.lastInstruction}
+            </li>
+          </ul>
+        </div>
+      )}
+
       <p className="text-xs text-t2">
         {deptById(ap.dept).name} · {ap.officer.name}
       </p>

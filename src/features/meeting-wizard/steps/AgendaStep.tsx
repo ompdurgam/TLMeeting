@@ -55,6 +55,11 @@ export default function AgendaStep({ wizard }: { wizard: Wizard }) {
           actions={<Toggle label="Group by department" checked={groupByDept} onChange={setGroupByDept} />}
         >
           <ul className="space-y-2">
+            {ordered.length === 0 && (
+              <li className="rounded-lg border border-dashed border-bd bg-subtle/50 p-4 text-center text-xs text-t2">
+                No open or overdue action points to carry forward yet. Add items manually below.
+              </li>
+            )}
             {ordered.map((i, idx) => {
               const d = deptById(i.dept);
               const tagCls =

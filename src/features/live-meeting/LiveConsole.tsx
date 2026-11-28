@@ -105,7 +105,9 @@ export default function LiveConsole() {
   const [confidential, setConfidential] = useState(live.confidential);
   const [lines, setLines] = useState(demo ? 3 : script.length);
   const [extraLines, setExtraLines] = useState<TranscriptLine[]>([]);
-  const [detected, setDetected] = useState<Detection[]>(ai || !demo ? [] : detectedSeed);
+  const rejectStorageKey = `tl-rejected-${office.id}-${running?.no ?? 0}`;
+  const detectionSig = (d: Pick<Detection, "atLine" | "text">) => `${d.atLine}:${d.text.trim().toLowerCase()}`;
+  const [detected, setDetected] = useState<Detection[]>(() => (demo && ai ? [] : detectedSeed));
   const [captured, setCaptured] = useState(live.captured);
   const [agenda, setAgenda] = useState<AgendaItem[]>(() => agendaAt(baseAgenda, live.item));
   const [tab, setTab] = useState<"ai" | "context" | "quick">("ai");
@@ -167,10 +169,20 @@ export default function LiveConsole() {
       .then(
         ({ detections }) => {
           setAiProblem(null);
-          setDetected((list) => [
-            ...list,
-            ...detections.map((d, i): Detection => ({ ...d, id: `g${lines}-${i}`, state: "pending" })),
-          ]);
+          let rejected: string[] = [];
+          try {
+            rejected = JSON.parse(sessionStorage.getItem(rejectStorageKey) || "[]");
+          } catch {
+            rejected = [];
+          }
+          setDetected((list) => {
+            const seen = new Set(list.map(detectionSig));
+            const seenAtLines = new Set(list.filter((x) => x.state === "accepted").map((x) => x.atLine));
+            const fresh = detections
+              .filter((d) => !seen.has(detectionSig(d)) && !seenAtLines.has(d.atLine) && !rejected.includes(detectionSig(d)))
+              .map((d, i): Detection => ({ ...d, id: `g${lines}-${i}`, state: "pending" }));
+            return fresh.length ? [...list, ...fresh] : list;
+          });
         },
         (e) => setAiProblem(errorMessage(e)),
       );
@@ -269,10 +281,28 @@ export default function LiveConsole() {
     toast("Ad-hoc item added after the current item");
   };
 
-  const visibleDetected = detected.filter((d) => d.atLine <= lines);
+  const visibleDetected = useMemo(() => {
+    const map = new Map<string, Detection>();
+    for (const d of detected) {
+      if (d.atLine > lines) continue;
+      const sig = detectionSig(d);
+      const prev = map.get(sig);
+      if (!prev || d.state === "accepted") map.set(sig, d);
+    }
+    return [...map.values()];
+  }, [detected, lines]);
   const decide = (id: string, state: Detection["state"]) => {
     setDetected((list) => list.map((d) => (d.id === id ? { ...d, state } : d)));
     const d = detected.find((x) => x.id === id);
+    if (state === "rejected" && d) {
+      try {
+        const prev: string[] = JSON.parse(sessionStorage.getItem(rejectStorageKey) || "[]");
+        const sig = detectionSig(d);
+        if (!prev.includes(sig)) sessionStorage.setItem(rejectStorageKey, JSON.stringify([...prev, sig]));
+      } catch {
+        // ignore storage errors
+      }
+    }
     if (state === "accepted" && d) {
       setCaptured((c) => c + 1);
       const { kind, text, dept, officer, deadline, parsed, confidence, atLine, agendaNo } = d;
@@ -327,16 +357,14 @@ export default function LiveConsole() {
           <div
             role="group"
             aria-label="Recording controls"
-            className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 transition-colors ${
-              recording && !paused
+            className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 transition-colors ${recording && !paused
                 ? "border-recording/40 bg-recording/5"
                 : "border-bd bg-subtle"
-            }`}
+              }`}
           >
             <span
-              className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-                paused || !recording ? "text-t3" : "text-recording"
-              }`}
+              className={`inline-flex items-center gap-1.5 text-xs font-bold ${paused || !recording ? "text-t3" : "text-recording"
+                }`}
             >
               {recording && !paused && <span className="h-2 w-2 rounded-full bg-recording animate-pulse" aria-hidden />}
               {paused ? "❚❚ PAUSED" : recording ? "REC" : "Mic off"}
@@ -367,11 +395,10 @@ export default function LiveConsole() {
             onClick={toggleConfidential}
             aria-pressed={confidential}
             title="Pause transcript for confidential discussion"
-            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer ${
-              confidential
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer ${confidential
                 ? "border-st-due bg-st-due-bg text-st-due"
                 : "border-bd bg-surface text-t2 hover:bg-sunken"
-            }`}
+              }`}
           >
             <EyeOff size={15} aria-hidden /> Confidential {confidential ? "ON" : "off"}
           </button>
@@ -385,24 +412,22 @@ export default function LiveConsole() {
             <span className="inline-flex items-center gap-1.5">
               <Cpu size={14} />
               <span
-                className={`h-2 w-2 rounded-full ${
-                  sim === "slow"
+                className={`h-2 w-2 rounded-full ${sim === "slow"
                     ? "bg-st-due"
                     : sim === "offline" || sim === "ai" || (!demo && !ai)
                       ? "bg-st-overdue"
                       : "bg-st-completed"
-                }`}
+                  }`}
               />
               {demo
-                ? `Bhashini · ${
-                    sim === "slow"
-                      ? "Slow"
-                      : sim === "offline"
-                        ? "Offline"
-                        : sim === "ai"
-                          ? "Unavailable"
-                          : "Connected"
-                  }`
+                ? `Bhashini · ${sim === "slow"
+                  ? "Slow"
+                  : sim === "offline"
+                    ? "Offline"
+                    : sim === "ai"
+                      ? "Unavailable"
+                      : "Connected"
+                }`
                 : ai?.label ?? "AI off"}
             </span>
             {demo && (
@@ -505,22 +530,20 @@ export default function LiveConsole() {
                 <li
                   key={a.no}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={`flex items-start gap-2.5 rounded-xl border p-2.5 transition-all ${
-                    isCurrent
+                  className={`flex items-start gap-2.5 rounded-xl border p-2.5 transition-all ${isCurrent
                       ? "border-primary-600 bg-primary-50/70 shadow-2xs"
                       : isDone
                         ? "border-bd/60 bg-subtle/50 opacity-65"
                         : "border-bd bg-surface"
-                  }`}
+                    }`}
                 >
                   <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
-                      isCurrent
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${isCurrent
                         ? "bg-primary-600 text-on-primary"
                         : isDone
                           ? "bg-st-completed-bg text-st-completed"
                           : "bg-sunken text-t2"
-                    }`}
+                      }`}
                   >
                     {isDone ? <Check size={13} aria-label="Done" /> : a.no}
                   </span>
@@ -589,11 +612,10 @@ export default function LiveConsole() {
                 type="button"
                 onClick={() => setTranslate((v) => !v)}
                 aria-pressed={translate}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                  translate
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer ${translate
                     ? "border-primary-600 bg-primary-50 text-primary-700"
                     : "border-bd bg-surface text-t2 hover:bg-sunken"
-                }`}
+                  }`}
               >
                 <Languages size={14} aria-hidden /> Bilingual
               </button>
@@ -791,9 +813,8 @@ export default function LiveConsole() {
               type="button"
               aria-pressed={sim === x}
               onClick={() => setSim(x)}
-              className={`rounded-full px-2 py-0.5 font-medium transition-colors cursor-pointer ${
-                sim === x ? "bg-primary-600 text-on-primary" : "text-t2 hover:bg-sunken"
-              }`}
+              className={`rounded-full px-2 py-0.5 font-medium transition-colors cursor-pointer ${sim === x ? "bg-primary-600 text-on-primary" : "text-t2 hover:bg-sunken"
+                }`}
             >
               {simLabels[x]}
             </button>

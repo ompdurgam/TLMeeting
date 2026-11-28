@@ -8,6 +8,12 @@ export const liveRepository = {
     await execute("INSERT INTO tbl_transcript_lines (office_id, kind, spoken_at, speaker_name, speaker_designation, lang, content, agenda_no, agenda_title) VALUES (?)", [[office, "live", l.at, l.name, l.designation, l.lang, l.text, l.agendaNo ?? null, l.agendaTitle ?? null]], db);
   },
   async acceptDetection(office: string, d: Omit<Detection, "id" | "state">, db: Db) {
+    const existing = await select<{ id: string }>(
+      "SELECT id FROM tbl_live_detections WHERE office_id = ? AND at_line = ? AND LOWER(TRIM(content)) = LOWER(TRIM(?)) LIMIT 1",
+      [office, d.atLine, d.text],
+      db,
+    );
+    if (existing.length > 0) return;
     const [{ n }] = await select<{ n: number }>("SELECT COUNT(*) AS n FROM tbl_live_detections WHERE office_id = ? FOR UPDATE", [office], db);
     await execute("INSERT INTO tbl_live_detections (office_id, id, kind, content, dept_id, officer, deadline_text, deadline_date, confidence, at_line, sort_order) VALUES (?)", [[office, `a${Date.now() % 1e8}`, d.kind, d.text, d.dept ?? null, d.officer ?? null, d.deadline ?? null, d.parsed ?? null, d.confidence, d.atLine, Number(n)]], db);
     await execute("UPDATE tbl_live_sessions SET captured = captured + 1 WHERE office_id = ?", [office], db);

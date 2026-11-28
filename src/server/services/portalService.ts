@@ -37,7 +37,7 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
   // Cross-department records are not even read for a department officer
   const all = <T>(read: () => Promise<T[]>): Promise<T[]> => (dept ? Promise.resolve([]) : read());
 
-  const [departments, updates, actionPoints, departmentItems, drafts, meetings, agendas, invitees, live, extensions, notes, reminders, lines, transcript, snippets, decisions, paras, rows, changes, comments, detected, insights, content, views, audit, attachments, rules] = await Promise.all([
+  const [departments, updates, actionPoints, departmentItems, drafts, meetings, agendas, invitees, live, extensions, notes, reminders, spokenLines, transcript, snippets, decisions, paras, rows, changes, comments, detected, insights, content, views, audit, attachments, rules] = await Promise.all([
     departmentRepository.list(id),
     departmentRepository.updates(id),
     actionPointRepository.list(id, today.date, dept),
@@ -50,11 +50,11 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
     extensionRepository.list(id, dept),
     messageRepository.notifications(id, today.date, dept),
     all(() => messageRepository.reminders(id)),
-    all(() => recordRepository.spoken(id)),
+    recordRepository.spoken(id),
     all(() => recordRepository.live(id)),
     all(() => recordRepository.snippets(id)),
     recordRepository.decisions(id),
-    all(() => recordRepository.paragraphs(id)),
+    recordRepository.paragraphs(id),
     all(() => recordRepository.rows(id)),
     all(() => recordRepository.changes(id)),
     all(() => recordRepository.comments(id)),
@@ -66,6 +66,16 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
     attachmentRepository.list(id, dept),
     escalationRules(id),
   ]);
+
+  const deptAgendaNos = dept
+    ? new Set([
+        ...Object.values(agendas).flat().filter((a) => a.dept === dept).map((a) => a.no),
+        ...departmentItems.map((i) => i.agendaNo),
+      ])
+    : null;
+  const lines = deptAgendaNos
+    ? spokenLines.filter((l) => l.agendaNo !== undefined && deptAgendaNos.has(l.agendaNo))
+    : spokenLines;
 
   const next = meetings.find((m) => m.no === nextNo);
   const last = meetings.find((m) => m.no === lastNo) ?? {
@@ -170,8 +180,8 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
     updates: counted,
     reminders,
     lines,
-    decisions: decisions.filter((d) => !dept || d.dept === dept),
-    paras,
+    decisions: !dept || last.proceedings === "issued" ? decisions : decisions.filter((d) => d.dept === dept),
+    paras: !dept || last.proceedings === "issued" ? paras : [],
     rows,
     changes,
     comments,
@@ -184,6 +194,6 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
     proceedings: last.proceedings ?? "review",
     live,
     audit,
-    content: { ...EMPTY_CONTENT, ...content, ...figures, ...(demoMode() ? {} : { proceedingsDocument: undefined, perDepartment: undefined }), ...(dept ? { brief: undefined, itemContext: undefined, recurringIssues: undefined, extensionOutcomes: undefined, askHistory: undefined, actionRecord: undefined, proceedingsDocument: undefined, carriedForward: undefined, aiSuggestions: undefined, otherReviews: undefined, attendanceNote: undefined, summary: [], whatsappThread: content.whatsappThread?.dept === dept ? content.whatsappThread : undefined, mobileMessage: content.whatsappThread?.dept === dept ? content.mobileMessage : undefined } : {}) },
+    content: { ...EMPTY_CONTENT, ...content, ...figures, ...(demoMode() ? {} : { proceedingsDocument: undefined, perDepartment: undefined }), ...(dept ? { brief: undefined, itemContext: undefined, recurringIssues: undefined, extensionOutcomes: undefined, askHistory: undefined, actionRecord: undefined, proceedingsDocument: undefined, carriedForward: undefined, aiSuggestions: undefined, otherReviews: undefined, attendanceNote: undefined, summary: last.proceedings === "issued" ? (content.summary ?? []) : [], whatsappThread: content.whatsappThread?.dept === dept ? content.whatsappThread : undefined, mobileMessage: content.whatsappThread?.dept === dept ? content.mobileMessage : undefined } : {}) },
   };
 }

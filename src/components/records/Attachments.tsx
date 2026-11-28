@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, FileText, ImageIcon, Upload } from "@/components/icons";
+import { Eye, FileText, ImageIcon, Upload } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import { upload } from "@/lib/apiClient";
 import { useChange, usePortal } from "@/providers/PortalProvider";
@@ -53,13 +53,26 @@ export default function Attachments({ actionPoint, readOnly, camera }: { actionP
             <li key={f.id}>
               {f.mime === "application/pdf" ? <FileText size={20} aria-hidden /> : <ImageIcon size={20} aria-hidden />}
               <span className="stack grow" style={{ minWidth: 0 }}>
-                <span className="body-m strong" translate="no">
+                <a
+                  href={`/api/v1/attachments/${f.id}?inline=1`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="body-m strong hover:underline"
+                  translate="no"
+                >
                   {f.name}
-                </span>
+                </a>
                 <span className="caption muted">{`${size(f.size)} · ${f.by} · ${f.at}`}</span>
               </span>
-              <a href={`/api/v1/attachments/${f.id}`} download aria-label={`Download ${f.name}`} className={s.download}>
-                <Download size={18} aria-hidden />
+              <a
+                href={`/api/v1/attachments/${f.id}?inline=1`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open ${f.name}`}
+                title="Open"
+                className={s.download}
+              >
+                <Eye size={18} aria-hidden />
               </a>
             </li>
           ))}

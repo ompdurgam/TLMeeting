@@ -78,7 +78,7 @@ export const recordRepository = {
       "SELECT * FROM tbl_live_detections WHERE office_id = ? ORDER BY sort_order",
       [office],
     );
-    return rows.map((r) => ({ id: r.id, kind: r.kind, text: r.content, dept: r.dept_id ?? undefined, officer: r.officer ?? undefined, deadline: r.deadline_text ?? undefined, parsed: r.deadline_date ?? undefined, confidence: r.confidence, state: "pending", atLine: r.at_line }));
+    return rows.map((r) => ({ id: r.id, kind: r.kind, text: r.content, dept: r.dept_id ?? undefined, officer: r.officer ?? undefined, deadline: r.deadline_text ?? undefined, parsed: r.deadline_date ?? undefined, confidence: r.confidence, state: r.id.startsWith("a") ? "accepted" : "pending", atLine: r.at_line }));
   },
   async insights(office: string): Promise<Insight[]> {
     const rows = await select<Omit<Insight, "text" | "sources"> & { content: string; sources: unknown }>("SELECT kind, content, confidence, cta, sources FROM tbl_insights WHERE office_id = ? ORDER BY id", [office]);
