@@ -31,7 +31,7 @@ export function Card({
   return (
     <section
       aria-labelledby={id ? `${id}-t` : undefined}
-      className={`flex min-w-0 flex-col rounded-lg border ${
+      className={`flex min-w-0 flex-col overflow-x-clip rounded-lg border ${
         ai
           ? "border-ai-border bg-surface"
           : "border-bd bg-surface"

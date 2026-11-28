@@ -175,7 +175,7 @@ function Header({ role, offices, onMenu }: { role: Role; offices: OfficeChoice[]
   }, []);
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-bd bg-surface">
+    <header className="no-print sticky top-0 z-40 w-full max-w-full overflow-x-clip border-b border-bd bg-surface">
       {/* GIGW / NIC Top Utility Strip */}
       <div className="bg-primary-700 text-on-primary">
         <div className="mx-auto flex h-8 max-w-[1440px] items-center justify-between px-3 text-[11px] sm:px-5">
@@ -231,7 +231,7 @@ function Header({ role, offices, onMenu }: { role: Role; offices: OfficeChoice[]
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search meetings, TL items, files…"
             aria-label="Search meetings, action points, files"
-            className="w-full bg-transparent text-sm text-t1 placeholder:text-t3 focus:outline-none"
+            className="min-w-0 w-full bg-transparent text-sm text-t1 placeholder:text-t3 focus:outline-none"
           />
           <kbd className="hidden sm:inline-block ml-2 shrink-0 rounded border border-bd bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-t3">
             Ctrl K
@@ -624,14 +624,14 @@ export default function Shell({ role, offices, children }: { role: Role; offices
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-1 flex-col gap-4 px-3 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8 focus:outline-none"
+            className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-1 flex-col gap-4 overflow-x-clip px-3 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8 focus:outline-none"
           >
             <OfflineBanner />
             {children}
           </main>
-          <footer className="no-print mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-bd bg-surface/60 px-6 py-3 text-xs text-t3">
+          <footer className="no-print mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-bd bg-surface/60 px-3 py-3 sm:px-6 text-xs text-t3">
             <span>Designed by CMIT Fellow</span>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span>Version 1.0</span>
               {w.uat && (
                 <span className="rounded-full bg-st-due-bg px-2.5 py-0.5 font-medium text-st-due">

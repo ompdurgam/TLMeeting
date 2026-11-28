@@ -71,7 +71,7 @@ export default function UpcomingMeetings() {
                     </Link>
                     <MeetingStatusChip status={m.status} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-t2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-t2 [overflow-wrap:anywhere]">
                     <span>{m.date === today.date ? "Today" : m.date} · {m.time}</span>
                     <span className="inline-flex items-center gap-1">
                       <MapPin size={12} aria-hidden /> {m.venue}
@@ -86,7 +86,7 @@ export default function UpcomingMeetings() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
                   {tab === "upcoming" ? (
                     <>
                       <Button size="s" variant="secondary" icon={ClipboardList} href={`/meetings/${m.id}?tab=agenda`}>

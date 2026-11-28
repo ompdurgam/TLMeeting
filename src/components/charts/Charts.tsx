@@ -184,7 +184,7 @@ export function LineChart({
   const [hover, setHover] = useState<number | null>(null);
   const W = 360;
   const H = height;
-  const pad = { l: 34, r: 8, t: 10, b: 24 };
+  const pad = { l: 34, r: 14, t: 10, b: 24 };
   const all = series.flatMap((x) => x.data);
   const peak = Math.max(...all);
   const step = peak > 100 ? 100 : peak > 20 ? 20 : 10;
@@ -245,7 +245,11 @@ export function LineChart({
           {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} className={s.hoverLine} />}
         </svg>
         {hover !== null && (
-          <div className={s.tooltip} style={{ left: `${(x(hover) / W) * 100}%` }}>
+          <div
+            className={s.tooltip}
+            // Shift by the same fraction as the point's position so the tooltip never leaves the chart
+            style={{ left: `${(x(hover) / W) * 100}%`, transform: `translateX(-${(x(hover) / W) * 100}%)` }}
+          >
             <strong>Meeting {labels[hover]}</strong>
             {series.map((sr) => (
               <span key={sr.label}>

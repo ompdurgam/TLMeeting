@@ -135,19 +135,19 @@ export default function ChairDashboard() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 w-full flex-col gap-4 sm:gap-6">
       {/* 1 · Greeting & Office Context */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-t1 sm:text-3xl">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-t1 break-words sm:text-3xl">
               {`Good morning, ${office.designation}`}
             </h1>
             <p className="mt-1 text-sm text-t2">
               {today.weekday}, {today.date} · TL Review Command Center
             </p>
           </div>
-          <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-bd bg-surface px-3.5 py-2 text-xs text-t2 shadow-2xs">
+          <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-bd bg-surface px-3.5 py-2 text-xs text-t2 shadow-2xs break-words">
             <Landmark size={15} className="text-primary-600" aria-hidden />
             <span className="font-semibold text-t1">{office.level}</span>
             <span className="text-t3">·</span>
@@ -201,7 +201,7 @@ export default function ChairDashboard() {
                 {next.day}, {next.date}, {next.time}
               </h2>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-t2 sm:text-sm">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-t2 [overflow-wrap:anywhere] sm:text-sm">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin size={15} className="text-primary-600" aria-hidden /> {next.venue}
                 </span>
@@ -232,7 +232,7 @@ export default function ChairDashboard() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 lg:flex-col lg:items-stretch lg:min-w-56">
+            <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:min-w-56 lg:flex-col lg:items-stretch">
               {nextMeeting && <StartMeeting meeting={nextMeeting} size="l" />}
               <Button variant="ai" icon={Sparkles} href="/chair/brief" size={demo ? "l" : "m"}>
                 Open Pre-Meeting Brief
@@ -383,7 +383,7 @@ export default function ChairDashboard() {
             pad={false}
             footer={{ label: "Open full TL Register", href: "/actions?view=overdue" }}
           >
-            <div className="px-5 pt-2">
+            <div className="px-4 pt-2 sm:px-5">
               <Tabs<CritTab>
                 tabs={[
                   {
@@ -406,7 +406,36 @@ export default function ChairDashboard() {
                 onChange={setTab}
               />
             </div>
-            <div className="overflow-x-auto">
+            {/* Phones: stacked cards instead of a 6-column table that has to be swiped sideways */}
+            <ul className="divide-y divide-bd sm:hidden">
+              {critical.map((a) => {
+                const dept = deptById(a.dept);
+                return (
+                  <li key={a.id} className="flex flex-col gap-2 px-4 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <Link href={`/actions/${a.id}`} className="group flex min-w-0 flex-col gap-0.5">
+                        <span className="font-mono text-[11px] text-t3">{a.id}</span>
+                        <span className="text-sm font-medium text-t1 line-clamp-2 break-words group-hover:text-primary-600">
+                          {a.title}
+                        </span>
+                      </Link>
+                      <Button size="s" variant="ghost" onClick={() => setRecord(a.id)}>
+                        View
+                      </Button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DeptTag name={dept.short} color={dept.color} />
+                      <DaysBadge days={a.daysLeft} />
+                      <EscalationMini level={a.escalation} />
+                    </div>
+                    {a.lastInstruction && (
+                      <p className="text-xs text-t2 line-clamp-2 break-words">{a.lastInstruction}</p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-bd bg-subtle/60 text-xs font-semibold uppercase tracking-wider text-t2">
                   <tr>
@@ -592,7 +621,50 @@ export default function ChairDashboard() {
         pad={false}
         footer={{ label: "Full department report", href: "/reports" }}
       >
-        <div className="overflow-x-auto">
+        {/* Phones: one compact card per department instead of a 10-column table */}
+        <ul className="divide-y divide-bd sm:hidden">
+          {shownDepts.map((d, i) => (
+            <li
+              key={d.id}
+              className={edges && !allDepts && i === 5 ? "border-t-2 border-dashed border-bd-strong" : ""}
+            >
+              <button
+                type="button"
+                onClick={() => setDrawer(d)}
+                aria-label={`${d.name}, rank ${d.rank}. Open details`}
+                className="flex w-full cursor-pointer flex-col gap-2.5 px-4 py-3 text-left transition-colors hover:bg-primary-50/40"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sunken text-xs font-bold text-t1 tabular-nums">
+                    {d.rank}
+                  </span>
+                  <span className="flex min-w-0 flex-1 items-center gap-2">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ background: d.color }}
+                      aria-hidden
+                    />
+                    <span className="truncate text-sm font-medium text-t1">{d.name}</span>
+                  </span>
+                  <RankTrend n={d.trend} />
+                </span>
+                <span className="flex items-center justify-between gap-3">
+                  <MiniIndex value={d.index} />
+                  <span className="text-xs text-t2 tabular-nums">
+                    {Math.round((d.completed / d.total) * 100)}% compliance · {d.avgDays} avg days
+                  </span>
+                </span>
+                <span className="flex justify-between gap-2 text-center text-xs text-t2">
+                  <MobileStat label="Total" value={d.total} />
+                  <MobileStat label="Completed" value={d.completed} />
+                  <MobileStat label="Pending" value={d.pending} />
+                  <MobileStat label="Overdue" value={d.overdue} bad={d.overdue >= 10} />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-bd bg-subtle/60 text-xs font-semibold uppercase tracking-wider text-t2">
               <tr>
@@ -697,7 +769,7 @@ export default function ChairDashboard() {
                 onChange={(e) => setAsk(e.target.value)}
                 placeholder="Ask about any past TL meeting…"
                 aria-label="Ask AI"
-                className="w-full bg-transparent text-sm text-t1 placeholder:text-t3 focus:outline-none"
+                className="min-w-0 w-full bg-transparent text-sm text-t1 placeholder:text-t3 focus:outline-none"
               />
               <Button type="submit" variant="primary" size="s" iconRight={ArrowRight}>
                 Ask
@@ -735,6 +807,15 @@ function Stat({ label, value }: { label: string; value: string }) {
       <span className="text-xl font-bold text-t1 tabular-nums">{value}</span>
       <span className="text-xs text-t2">{label}</span>
     </div>
+  );
+}
+
+function MobileStat({ label, value, bad }: { label: string; value: number; bad?: boolean }) {
+  return (
+    <span className="flex flex-1 flex-col rounded-md bg-subtle px-1 py-1.5">
+      <span className={`text-sm font-semibold tabular-nums ${bad ? "text-st-overdue" : "text-t1"}`}>{value}</span>
+      <span className="text-[11px]">{label}</span>
+    </span>
   );
 }
 
