@@ -115,6 +115,7 @@ export default function LiveConsole() {
   const [assigned, setAssigned] = useState<Record<string, string>>({});
   const [assigning, setAssigning] = useState<string | null>(null);
   const [endOpen, setEndOpen] = useState(false);
+  const [allDiscussed, setAllDiscussed] = useState(false);
   const [autoStart, setAutoStart] = useState(false);
   const [sim, setSim] = useState<Sim>("none");
   const [quick, setQuick] = useState<{ label: string; text: string } | null>(null);
@@ -217,9 +218,12 @@ export default function LiveConsole() {
   const current = agenda.find((a) => a.status === "Current");
   const advance = (mark: "Done" | "Skipped") => {
     const i = agenda.findIndex((a) => a.status === "Current");
+    if (i < 0) return;
     const to = agenda[i + 1];
     if (!to) {
-      toast("That was the last item on the list", "info");
+      setAgenda(agenda.map((a, n) => (n === i ? { ...a, status: mark } : a)));
+      setAllDiscussed(true);
+      setEndOpen(true);
       return;
     }
     setAgenda(
@@ -234,14 +238,17 @@ export default function LiveConsole() {
   const addItem = () => {
     if (!adhoc?.trim()) return;
     const i = agenda.findIndex((a) => a.status === "Current");
+    const afterNo = current?.no ?? agenda[agenda.length - 1]?.no ?? 0;
     if (!demo) {
-      run(() =>
-        api("POST", "/live/items", {
+      run(async () => {
+        const res = await api("POST", "/live/items", {
           title: adhoc.trim(),
-          dept: current?.dept || departments[0].id,
-          after: current?.no ?? 0,
-        }),
-      ).then((ok) => ok && toast("Ad-hoc item added after the current item"));
+          dept: current?.dept || departments[0]?.id || "",
+          after: afterNo,
+        });
+        if (!current) await api("PATCH", "/live", { item: afterNo + 1 });
+        return res;
+      }).then((ok) => ok && toast("Point added to agenda"));
       setAdhoc(null);
       return;
     }
@@ -251,7 +258,7 @@ export default function LiveConsole() {
       {
         no,
         title: adhoc.trim(),
-        dept: current?.dept ?? departments[0].id,
+        dept: current?.dept ?? departments[0]?.id ?? "",
         minutes: 5,
         status: "Upcoming",
         source: "Manual",
@@ -342,7 +349,15 @@ export default function LiveConsole() {
                 {paused ? "Resume" : "Pause"}
               </Button>
             )}
-            <Button size="s" variant="danger" icon={Square} onClick={() => setEndOpen(true)}>
+            <Button
+              size="s"
+              variant="danger"
+              icon={Square}
+              onClick={() => {
+                setAllDiscussed(false);
+                setEndOpen(true);
+              }}
+            >
               {demo ? "Stop" : "End meeting"}
             </Button>
           </div>
@@ -864,11 +879,32 @@ export default function LiveConsole() {
 
       <Modal
         open={endOpen}
-        onClose={() => setEndOpen(false)}
-        title="End meeting?"
+        onClose={() => {
+          setEndOpen(false);
+          setAllDiscussed(false);
+        }}
+        title={allDiscussed ? "All points discussed — End meeting?" : "End meeting?"}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setEndOpen(false)}>
+            {allDiscussed && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setEndOpen(false);
+                  setAllDiscussed(false);
+                  setAdhoc("");
+                }}
+              >
+                Add another point
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEndOpen(false);
+                setAllDiscussed(false);
+              }}
+            >
               {demo ? "Continue recording" : "Continue meeting"}
             </Button>
             <Button variant="danger" icon={Square} loading={ending} onClick={finish}>

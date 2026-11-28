@@ -27,7 +27,7 @@ const schema = z.object({
   /** No sign-in: anyone can open any role. For showing the portal with sample data only. */
   DEMO_MODE: z.enum(["true", "false"]).default("false"),
   UPLOAD_DIR: z.string().min(1).default(".uploads"),
-  // Next.js cuts request bodies that pass through middleware at 10 MB
+  // Next.js cuts request bodies that pass through the proxy at 10 MB
   UPLOAD_MAX_MB: z.coerce.number().min(1).max(9).default(8),
   ALLOW_DEMO_RESET: z.enum(["true", "false"]).optional(),
   AI_PROVIDER: z.enum(["gemini", "openai-compatible"]).default("gemini"),

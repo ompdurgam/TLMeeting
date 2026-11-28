@@ -24,6 +24,6 @@ export const screenIndex: ScreenEntry[] = [
   { code: "—", title: "Meeting Workspace", href: "/meetings/m41?as=section", role: "Meeting Section" },
   { code: "S20", title: "Reports & Analytics", href: "/reports?as=chair", role: "Chair" },
   { code: "S21", title: "Notifications Centre", href: "/notifications?as=section", role: "Meeting Section" },
-  { code: "S22", title: "Admin Settings", href: "/admin", role: "System Admin" },
+  { code: "S22", title: "Admin Settings", href: "/admin", role: "Admin" },
   { code: "M01–M09", title: "Mobile app", href: "/m", role: "Department Officer" },
 ];

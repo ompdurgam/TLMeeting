@@ -35,9 +35,9 @@ export async function connect(extra = {}) {
 
 /** Which environment a database was set up for, or null. */
 export async function markOf(db) {
-  const [[table]] = await db.query("SELECT 1 AS found FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'settings'");
+  const [[table]] = await db.query("SELECT 1 AS found FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'master_settings'");
   if (!table) return null;
-  const [[row]] = await db.query("SELECT payload FROM settings WHERE setting_key = 'environment'");
+  const [[row]] = await db.query("SELECT payload FROM master_settings WHERE setting_key = 'environment'");
   if (!row) return null;
   return (typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload).name;
 }

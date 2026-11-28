@@ -4,7 +4,7 @@ import LoginForm from "./LoginForm";
 import type { Workplace } from "@/types/portal";
 import { Bell, Lock, Mic, ListChecks, Moon, Sun } from "@/components/icons";
 import Button from "@/components/ui/Button";
-import { Emblem } from "@/components/layout/Shell";
+import { Emblem } from "@/components/ui/Emblem";
 import { usePrefs, type Scale } from "@/providers/PreferencesProvider";
 
 export default function LoginView({ demo, waiting }: { demo?: boolean; waiting: Workplace[] }) {
@@ -59,7 +59,7 @@ export default function LoginView({ demo, waiting }: { demo?: boolean; waiting: 
           </ul>
         </div>
 
-        <p className="text-xs text-on-primary/70">Designed and hosted by National Informatics Centre</p>
+        <p className="text-xs text-on-primary/70">Designed by CMIT Fellow</p>
       </aside>
 
       {/* Right Sign-In Panel */}

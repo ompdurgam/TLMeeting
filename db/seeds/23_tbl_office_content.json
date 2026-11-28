@@ -1,0 +1,68 @@
+[
+  {
+    "office_id": "cs",
+    "content_key": "kpis",
+    "payload": {
+      "total": "0",
+      "pending": "0",
+      "overdue": "0",
+      "dueWeek": "0",
+      "compliance": "0%",
+      "escalated": "0"
+    }
+  },
+  {
+    "office_id": "cs",
+    "content_key": "kpiSparks",
+    "payload": {
+      "total": [],
+      "week": [],
+      "compliance": [],
+      "escalated": []
+    }
+  },
+  {
+    "office_id": "cs",
+    "content_key": "deltas",
+    "payload": {
+      "total": "",
+      "pending": "",
+      "overdue": "",
+      "week": "",
+      "compliance": "",
+      "escalated": ""
+    }
+  },
+  {
+    "office_id": "cs",
+    "content_key": "trend",
+    "payload": {
+      "labels": [],
+      "pending": [],
+      "overdue": []
+    }
+  },
+  {
+    "office_id": "cs",
+    "content_key": "summary",
+    "payload": []
+  },
+  {
+    "office_id": "cs",
+    "content_key": "chapters",
+    "payload": []
+  },
+  {
+    "office_id": "cs",
+    "content_key": "captured",
+    "payload": []
+  },
+  {
+    "office_id": "cs",
+    "content_key": "prompts",
+    "payload": [
+      "What is overdue?",
+      "Which departments improved most?"
+    ]
+  }
+]

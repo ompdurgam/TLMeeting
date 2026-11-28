@@ -27,6 +27,9 @@ export async function workplaces(parichay: string): Promise<Workplace[]> {
   );
 }
 async function describe(a: Assignment, office: { id: string; designation: string; org: string; level: string }): Promise<Workplace> {
+  if (a.role === "admin") {
+    return { id: a.id, role: a.role, title: roleInfo[a.role].label, place: "All Offices", level: "Portal-wide", home: roleInfo[a.role].home };
+  }
   const dept = a.dept ? (await departmentRepository.list(office.id)).find((d) => d.id === a.dept)?.name : undefined;
   return { id: a.id, role: a.role, title: dept ? `${roleInfo[a.role].label} · ${dept}` : `${roleInfo[a.role].label} · ${office.designation}`, place: office.org, level: office.level, home: roleInfo[a.role].home };
 }
@@ -38,8 +41,8 @@ export async function signIn(id: string, password: string) {
   const e = env();
   const ip = await clientIp();
   if ((await authRepository.attemptsFrom(ip)) >= (ip === "direct" ? MAX_FROM_EVERYONE : MAX_FROM_ONE_ADDRESS)) throw new AppError(429, "TOO_MANY_REQUESTS", "Too many attempts. Wait 15 minutes and try again.");
-  const parichay = id.trim().toLowerCase();
-  const account = await authRepository.account(parichay);
+  const account = await authRepository.findByLogin(id);
+  const parichay = account?.parichay ?? id.trim().toLowerCase();
   const ok = await verifyPassword(password, account?.active ? account.passwordHash : null);
   if (account?.locked) {
     await authRepository.noteAttempt(ip);

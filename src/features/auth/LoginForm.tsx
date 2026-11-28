@@ -87,7 +87,7 @@ export default function LoginForm({ waiting }: { waiting: Workplace[] }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-2xl font-bold tracking-tight text-t1">Sign in</h2>
-        <p className="text-sm text-t2">Use the user ID and password given to you by your administrator.</p>
+        <p className="text-sm text-t2">Use your user ID, email, or mobile number and password.</p>
       </div>
 
       {expired && !problem && (
@@ -104,7 +104,7 @@ export default function LoginForm({ waiting }: { waiting: Workplace[] }) {
         }}
       >
         <Input
-          label="User ID"
+          label="User ID, Email, or Mobile"
           name="username"
           required
           value={id}
@@ -112,7 +112,7 @@ export default function LoginForm({ waiting }: { waiting: Workplace[] }) {
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          maxLength={60}
+          maxLength={160}
         />
         <div className="flex flex-col gap-1.5">
           <Input

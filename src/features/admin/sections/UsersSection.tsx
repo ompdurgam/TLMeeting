@@ -22,6 +22,29 @@ import { api } from "@/lib/apiClient";
 import type { AdminData } from "@/types/portal";
 import { useChange } from "@/providers/PortalProvider";
 
+const DESIGNATIONS = [
+  "Chief Secretary",
+  "Additional Chief Secretary",
+  "Principal Secretary",
+  "Secretary",
+  "Special Secretary",
+  "Commissioner",
+  "District Collector",
+  "CEO, Zila Panchayat",
+  "Additional Collector",
+  "Director",
+  "Head of Department",
+  "Joint Secretary",
+  "Deputy Secretary",
+  "Under Secretary",
+  "Section Officer, TL Section",
+  "Nodal Officer",
+  "District Officer",
+  "CMIT Fellow",
+  "System Admin",
+  "Other",
+] as const;
+
 export default function UsersSection({ admin }: { admin: AdminData }) {
   const toast = useToast();
   const run = useChange();
@@ -31,14 +54,16 @@ export default function UsersSection({ admin }: { admin: AdminData }) {
   const [invite, setInvite] = useState(false);
   const [ask, setAsk] = useState<PortalUser | null>(null);
   const [issued, setIssued] = useState<{ id: string; password: string } | null>(null);
-  const blank = { parichay: "", name: "", designation: "", email: "", role: "dept" as Role, officeId: admin.places[0]?.id ?? "", dept: "" };
+  const [customDesignation, setCustomDesignation] = useState(false);
+  const blank = { parichay: "", name: "", designation: "", email: "", mobile: "", role: "chair" as Role, officeId: admin.places[0]?.id ?? "", dept: "" };
   const [form, setForm] = useState(blank);
   const place = admin.places.find((p) => p.id === form.officeId);
-  const ready = /^[a-z][a-z0-9.]{2,59}$/.test(form.parichay) && form.name.trim() && form.designation.trim() && (form.role !== "dept" || form.dept);
+  const ready = /^[a-z][a-z0-9.]{2,59}$/.test(form.parichay) && form.name.trim() && form.designation.trim() && !!form.officeId && (form.role !== "dept" || form.dept);
   const create = async () => {
     const done = await run(() => api<{ password: string }>("POST", "/admin/users", { ...form, dept: form.role === "dept" ? form.dept : undefined }));
     if (!done) return;
     setInvite(false);
+    setCustomDesignation(false);
     setIssued({ id: form.parichay, password: done.data.password });
     setForm(blank);
   };
@@ -69,7 +94,7 @@ export default function UsersSection({ admin }: { admin: AdminData }) {
             variant="segmented"
             value={role}
             onChange={setRole}
-            tabs={["All", "Chair", "TL Section", "Department Officer", "System Admin"].map((r) => ({ id: r, label: r }))}
+            tabs={["All", "Chair", "TL Section", "Department Officer", "Admin"].map((r) => ({ id: r, label: r }))}
           />
           <div className={s.end}>
             <Button icon={UserPlus} onClick={() => setInvite(true)}>
@@ -149,12 +174,49 @@ export default function UsersSection({ admin }: { admin: AdminData }) {
         <Input label="User ID" required maxLength={60} helper="Small letters, numbers and dots, for example akumar.rev" value={form.parichay} onChange={(e) => setForm({ ...form, parichay: e.target.value.toLowerCase().trim() })} />
         <div className="grid cols-2" style={{ gap: 16 }}>
           <Input label="Name" required maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <Input label="Designation" required maxLength={120} value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} />
+          <Select
+            label="Designation"
+            required
+            options={["", ...DESIGNATIONS]}
+            value={customDesignation ? "Other" : form.designation}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "Other") {
+                setCustomDesignation(true);
+                setForm({ ...form, designation: "" });
+              } else {
+                setCustomDesignation(false);
+                setForm({ ...form, designation: v });
+              }
+            }}
+          />
+          {customDesignation && (
+            <Input
+              label="Custom designation"
+              required
+              maxLength={120}
+              value={form.designation}
+              onChange={(e) => setForm({ ...form, designation: e.target.value })}
+              placeholder="Enter designation"
+            />
+          )}
           <Select label="Role" options={ROLES.map((r) => roleInfo[r].label)} value={roleInfo[form.role].label} onChange={(e) => setForm({ ...form, role: ROLES.find((r) => roleInfo[r].label === e.target.value) ?? "dept" })} />
-          <Select label="Office" options={admin.places.map((p) => p.designation)} value={place?.designation ?? ""} onChange={(e) => setForm({ ...form, officeId: admin.places.find((p) => p.designation === e.target.value)?.id ?? "", dept: "" })} />
+          <Select
+            label="Office"
+            required
+            options={["", ...admin.places.map((p) => `${p.designation} (${p.id.toUpperCase()})`)]}
+            value={place ? `${place.designation} (${place.id.toUpperCase()})` : ""}
+            onChange={(e) => {
+              const found = admin.places.find((p) => `${p.designation} (${p.id.toUpperCase()})` === e.target.value);
+              setForm({ ...form, officeId: found?.id ?? "", dept: "" });
+            }}
+          />
         </div>
         {form.role === "dept" && <Select label="Department" required options={["", ...(place?.departments.map((d) => d.name) ?? [])]} value={place?.departments.find((d) => d.id === form.dept)?.name ?? ""} onChange={(e) => setForm({ ...form, dept: place?.departments.find((d) => d.name === e.target.value)?.id ?? "" })} />}
-        <Input label="Official email" type="email" maxLength={160} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <div className="grid cols-2" style={{ gap: 16 }}>
+          <Input label="Official email" type="email" maxLength={160} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <Input label="Mobile number" type="tel" maxLength={20} value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} placeholder="e.g. +91 9876543210" />
+        </div>
         <Alert tone="info" title="Department officers see only their own department’s action points." />
       </Modal>
 

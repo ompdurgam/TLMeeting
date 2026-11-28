@@ -22,6 +22,7 @@
     "db:seed": "node scripts/db/seed.mjs",
     "db:reset": "node scripts/db/seed.mjs --reset",
     "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:seed-admin": "node scripts/users.mjs seed-admin",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:colors": "node scripts/check-colors.mjs",
     "test:uat": "node tests/uat/security.mjs && node tests/uat/lifecycle.mjs psharma.tl rmenon.cs akumar.rev gpillai.nic"
@@ -30,28 +31,27 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^6.5.0",
-    "@mui/material": "^6.5.0",
-    "@mui/material-nextjs": "^6.5.0",
-    "@tanstack/react-query": "^5.108.3",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
+    "@tanstack/react-query": "^5.108.4",
     "mysql2": "^3.24.6",
-    "next": "15.5.29",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.29",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5"
+    "typescript": "^6.0.3"
   },
   "overrides": {
-    "postcss": "^8.5.10"
+    "postcss": "^8.5.34"
   }
 }

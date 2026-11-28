@@ -10,7 +10,7 @@ import { type Wizard } from "@/features/meeting-wizard/useMeetingWizard";
 export default function RemindersStep({ wizard }: { wizard: Wizard }) {
   const { demo, office, recipient, venue, hybrid, channels, setChannels, msgLang, setMsgLang, included, dmy, back, at, cutoff } =
     wizard;
-  const count = Math.max(1, included.filter((x) => x.dept === recipient.id).length);
+  const count = Math.max(1, included.filter((x) => x.dept === recipient?.id).length);
 
   if (!demo) {
     return (
@@ -83,12 +83,12 @@ export default function RemindersStep({ wizard }: { wizard: Wizard }) {
       </div>
 
       <div className="flex flex-col gap-6 lg:col-span-5">
-        <Card title="WhatsApp preview" subtitle={`Personalised for ${recipient.hod}`}>
+        <Card title="WhatsApp preview" subtitle={`Personalised for ${recipient?.hod ?? "Participant"}`}>
           <WhatsAppPreview
             text={
               msgLang === "state"
-                ? `नमस्कार ${recipient.hod}, ${office.designation} की अध्यक्षता में ${office.meetingName} ${dmy}, ${at} को ${venue} में है। आपके विभाग के ${count} एजेंडा बिंदु हैं। कृपया ${cutoff} से पहले अद्यतन जमा करें।`
-                : `Namaskar ${recipient.hod}, ${office.meetingName} chaired by the ${office.designation} is on ${dmy}, ${at} at ${venue}${hybrid ? " / VC link" : ""
+                ? `नमस्कार ${recipient?.hod ?? "महोदय"}, ${office.designation} की अध्यक्षता में ${office.meetingName} ${dmy}, ${at} को ${venue} में है। आपके विभाग के ${count} एजेंडा बिंदु हैं। कृपया ${cutoff} से पहले अद्यतन जमा करें।`
+                : `Namaskar ${recipient?.hod ?? "Officer"}, ${office.meetingName} chaired by the ${office.designation} is on ${dmy}, ${at} at ${venue}${hybrid ? " / VC link" : ""
                 }. Your department has ${count} agenda items. Please submit status updates before ${cutoff}.${msgLang === "both" ? "\n\n[नमस्कार … राज्य भाषा संस्करण]" : ""
                 }`
             }

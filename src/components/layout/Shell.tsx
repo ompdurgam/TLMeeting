@@ -35,37 +35,9 @@ import { Avatar } from "@/components/ui/Card";
 import Button, { IconButton } from "@/components/ui/Button";
 import { useToast } from "@/providers/ToastProvider";
 import { usePrefs, type Scale } from "@/providers/PreferencesProvider";
+import { Emblem } from "@/components/ui/Emblem";
 
-export function Emblem({ size = 40 }: { size?: number }) {
-  return (
-    <span
-      className="inline-flex shrink-0 items-center justify-center rounded-xl bg-primary-600 text-on-primary shadow-xs"
-      style={{ width: size, height: size }}
-      aria-label="State emblem placeholder"
-      role="img"
-    >
-      <svg viewBox="0 0 40 40" width={size * 0.7} height={size * 0.7} aria-hidden>
-        <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        {Array.from({ length: 24 }, (_, i) => {
-          const a = (i * Math.PI * 2) / 24;
-          const r = (n: number) => Math.round(n * 100) / 100;
-          return (
-            <line
-              key={i}
-              x1={r(20 + Math.cos(a) * 6)}
-              y1={r(20 + Math.sin(a) * 6)}
-              x2={r(20 + Math.cos(a) * 15)}
-              y2={r(20 + Math.sin(a) * 15)}
-              stroke="currentColor"
-              strokeWidth="1"
-            />
-          );
-        })}
-        <circle cx="20" cy="20" r="4" fill="currentColor" />
-      </svg>
-    </span>
-  );
-}
+export { Emblem };
 
 const scales: { v: Scale; l: string; name: string }[] = [
   { v: 0.9, l: "A−", name: "Smaller text" },
@@ -658,7 +630,7 @@ export default function Shell({ role, offices, children }: { role: Role; offices
             {children}
           </main>
           <footer className="no-print mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-bd bg-surface/60 px-6 py-3 text-xs text-t3">
-            <span>Designed and hosted by National Informatics Centre / State Data Centre</span>
+            <span>Designed by CMIT Fellow</span>
             <div className="flex items-center gap-3">
               <span>Version 1.0</span>
               {w.uat && (

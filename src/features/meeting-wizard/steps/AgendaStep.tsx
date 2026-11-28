@@ -192,7 +192,8 @@ export default function AgendaStep({ wizard }: { wizard: Wizard }) {
               <Select
                 label="Department"
                 options={departments.map((d) => d.name)}
-                onChange={(e) => setManual({ ...manual, dept: departments.find((d) => d.name === e.target.value)!.id })}
+                value={departments.find((d) => d.id === (manual.dept || departments[0]?.id))?.name ?? ""}
+                onChange={(e) => setManual({ ...manual, dept: departments.find((d) => d.name === e.target.value)?.id ?? "" })}
               />
               <Input label="Related file no." placeholder={`${office.code}/TL/2026/0000`} />
               <Input
@@ -208,21 +209,23 @@ export default function AgendaStep({ wizard }: { wizard: Wizard }) {
             <div>
               <Button
                 icon={Plus}
-                disabled={!manual.title.trim()}
+                disabled={!manual.title.trim() || !(manual.dept || departments[0]?.id)}
                 onClick={() => {
+                  const deptId = manual.dept || departments[0]?.id || "";
+                  if (!deptId) return;
                   setItems([
                     ...items,
                     {
                       id: `MAN-${items.length}`,
                       title: manual.title,
-                      dept: manual.dept,
+                      dept: deptId,
                       minutes: Number(manual.minutes) || 5,
                       source: "Manual",
                       include: true,
                     },
                   ]);
                   setManual({ ...manual, title: "" });
-                  includeWithParticipant(manual.dept, "Item added to the agenda");
+                  includeWithParticipant(deptId, "Item added to the agenda");
                 }}
               >
                 Add to agenda

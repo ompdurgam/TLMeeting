@@ -94,6 +94,12 @@ export default function TranscriptLineItem({
               )}
             </span>
           )}
+          {line.agendaNo && (
+            <span className="inline-flex items-center rounded bg-primary-50 px-1.5 py-0.5 text-[10px] font-semibold text-primary-700 border border-primary-200 max-w-52 truncate">
+              Agenda #{line.agendaNo}
+              {line.agendaTitle ? ` · ${line.agendaTitle}` : ""}
+            </span>
+          )}
           <span className="ml-auto rounded bg-sunken px-1.5 py-0.5 text-[10px] font-semibold text-t2">
             {line.lang === "HI" ? "HI" : "EN"}
           </span>

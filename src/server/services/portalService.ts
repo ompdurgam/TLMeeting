@@ -67,8 +67,30 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
     escalationRules(id),
   ]);
 
-  const next = meetings.find((m) => m.no === nextNo)!;
-  const last = meetings.find((m) => m.no === lastNo)!;
+  const next = meetings.find((m) => m.no === nextNo);
+  const last = meetings.find((m) => m.no === lastNo) ?? {
+    id: "m0",
+    no: 0,
+    title: "",
+    date: today.date,
+    time: "11:00 AM",
+    chair: office.designation,
+    venue: office.venues[0] ?? "",
+    vc: "",
+    vcLink: "",
+    departments: 0,
+    status: "Proceedings Issued" as const,
+    actionPoints: 0,
+    proceedings: "issued" as const,
+    startedAt: null,
+    startedBy: null,
+    day: today.weekday,
+    countdown: "",
+    cutoff: "",
+    updatesReceived: 0,
+    updatesTotal: 0,
+    published: false,
+  };
   const published = meetings
     .filter((m) => m.published && (!dept || invitees[m.no]?.includes(dept)))
     .map((m) => ({ ...m, departmentIds: dept ? [dept] : (invitees[m.no] ?? []), agenda: (agendas[m.no] ?? []).filter((a) => !dept || a.dept === dept) }));
@@ -84,8 +106,8 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
       return mine.length ? { ...u, done, total: mine.length, state: done === 0 ? ("Not submitted" as const) : done < mine.length ? ("Partial" as const) : ("Submitted" as const) } : u;
     });
   const now = { date: today.date, time: sampleDate() ? "09:00 AM" : clockTime() };
-  const cutoff = next.cutoff || cutoffFor(next.date);
-  const [cutDate, cutTime] = cutoff.split(", ");
+  const cutoff = next ? (next.cutoff || cutoffFor(next.date)) : "";
+  const [cutDate, cutTime] = cutoff ? cutoff.split(", ") : ["", ""];
 
   return {
     demo: demoMode(),
@@ -104,22 +126,37 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
     actionPoints,
     meetings: meetings.filter((m) => !m.published && m.no > 0),
     published,
-    next: {
-      id: next.id,
-      no: next.no,
-      date: next.date,
-      day: weekdayOf(next.date),
-      time: next.time,
-      venue: next.venue,
-      vc: next.vc ?? "",
-      vcLink: next.vcLink,
-      countdown: ((t) => (t ? `in ${t}` : next.date === today.date ? "today" : "not held yet"))(timeUntil(now, { date: next.date, time: next.time })),
-      updatesReceived: counted.filter((u) => u.state === "Submitted").length,
-      updatesTotal: counted.length,
-      cutoff,
-    },
+    next: next
+      ? {
+          id: next.id,
+          no: next.no,
+          date: next.date,
+          day: weekdayOf(next.date),
+          time: next.time,
+          venue: next.venue,
+          vc: next.vc ?? "",
+          vcLink: next.vcLink,
+          countdown: ((t) => (t ? `in ${t}` : next.date === today.date ? "today" : "not held yet"))(timeUntil(now, { date: next.date, time: next.time })),
+          updatesReceived: counted.filter((u) => u.state === "Submitted").length,
+          updatesTotal: counted.length,
+          cutoff,
+        }
+      : {
+          id: "",
+          no: 0,
+          date: today.date,
+          day: today.weekday,
+          time: "11:00 AM",
+          venue: office.venues[0] ?? "",
+          vc: "",
+          vcLink: "",
+          countdown: "No meeting scheduled",
+          updatesReceived: 0,
+          updatesTotal: 0,
+          cutoff: "",
+        },
     running: ((m) => (m?.startedAt ? { no: m.no, startedAt: m.startedAt, startedBy: m.startedBy ?? "" } : null))(meetings.find((m) => m.status === "Live")),
-    cutoffIn: timeUntil(now, { date: cutDate, time: cutTime }),
+    cutoffIn: cutDate && cutTime ? timeUntil(now, { date: cutDate, time: cutTime }) : "",
     attachments,
     uploadMaxMb: env().UPLOAD_MAX_MB,
     escalationRules: rules,

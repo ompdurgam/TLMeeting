@@ -1,27 +1,36 @@
 "use client";
 
-import { CheckCircle2 } from "@/components/icons";
+import { useState } from "react";
+import { CheckCircle2, Plus } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DeptTag } from "@/components/ui/Chips";
 import { Alert, Tabs } from "@/components/ui/Overlay";
+import ParticipantModal, { EMPTY_PARTICIPANT } from "@/features/departments/ParticipantModal";
 import { type Wizard } from "@/features/meeting-wizard/useMeetingWizard";
 
 export default function ParticipantsStep({ wizard }: { wizard: Wizard }) {
   const { departments, deptById, officers, selected, setSelected, attendance, setAttendance, noWhatsApp } = wizard;
+  const [open, setOpen] = useState(false);
 
   return (
+    <>
     <Card
       title="Participants"
-      subtitle="Choose departments; nodal officers and verified contacts fill in automatically."
+      subtitle="Choose departments or officer representatives attending this TL meeting."
       actions={
-        <Button
-          size="s"
-          variant="ghost"
-          onClick={() => setSelected(selected.length === departments.length ? [] : departments.map((d) => d.id))}
-        >
-          {selected.length === departments.length ? "Clear all" : "Select all departments"}
-        </Button>
+        <span className="inline-flex items-center gap-2">
+          <Button size="s" variant="secondary" icon={Plus} onClick={() => setOpen(true)}>
+            Add participant
+          </Button>
+          <Button
+            size="s"
+            variant="ghost"
+            onClick={() => setSelected(selected.length === departments.length ? [] : departments.map((d) => d.id))}
+          >
+            {selected.length === departments.length ? "Clear all" : "Select all departments"}
+          </Button>
+        </span>
       }
     >
       <div className="flex flex-col gap-5">
@@ -72,8 +81,8 @@ export default function ParticipantsStep({ wizard }: { wizard: Wizard }) {
                     <td className="px-4 py-2.5">
                       <DeptTag name={d.short} color={d.color} />
                     </td>
-                    <td className="px-4 py-2.5 font-semibold text-t1">{o.officer}</td>
-                    <td className="px-4 py-2.5 text-t2">{o.designation}</td>
+                    <td className="px-4 py-2.5 font-semibold text-t1">{o?.officer ?? d.hod}</td>
+                    <td className="px-4 py-2.5 text-t2">{o?.designation ?? d.nodal ?? d.hod}</td>
                   </tr>
                 );
               })}
@@ -95,5 +104,14 @@ export default function ParticipantsStep({ wizard }: { wizard: Wizard }) {
         </div>
       </div>
     </Card>
+    <ParticipantModal
+      open={open}
+      initial={EMPTY_PARTICIPANT}
+      onClose={() => setOpen(false)}
+      onSaved={(res) => {
+        if (res.id) setSelected((prev) => (prev.includes(res.id!) ? prev : [...prev, res.id!]));
+      }}
+    />
+    </>
   );
 }

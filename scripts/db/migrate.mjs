@@ -26,7 +26,7 @@ run(async () => {
     await db.query("INSERT INTO schema_migrations (name) VALUES (?)", [file]);
     console.log(`✓ ${file}`);
   }
-  if (process.env.APP_ENV || environment() === "production") await db.query("INSERT IGNORE INTO settings (setting_key, payload) VALUES ('environment', ?)", [JSON.stringify({ name: environment() })]);
+  if (process.env.APP_ENV || environment() === "production") await db.query("INSERT IGNORE INTO master_settings (setting_key, payload) VALUES ('environment', ?)", [JSON.stringify({ name: environment() })]);
   console.log("Database is up to date");
   await db.end();
 });

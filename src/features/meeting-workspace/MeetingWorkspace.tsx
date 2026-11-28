@@ -143,10 +143,7 @@ export default function MeetingWorkspace({
   ).map(([id, label]) => ({ id, label, disabled: !!blocked(id), why: blocked(id) }));
 
   const why = blocked(tab);
-  const shown = lines.filter(
-    (l) => (speaker === "All speakers" || l.who === speaker) && l.text.toLowerCase().includes(q.toLowerCase()),
-  );
-  const active = pos > 0 ? [...lines].reverse().find((l) => toSec(l.t) <= pos)?.t : undefined;
+  const [agendaFilter, setAgendaFilter] = useState("All agendas");
   const agendaRows: { no: number; title: string; dept: string; minutes: number; used?: number; fileNo?: string }[] =
     created
       ? created.agenda.filter((a) => !onlyDept || a.dept === onlyDept)
@@ -160,6 +157,28 @@ export default function MeetingWorkspace({
             fileNo: i.fileNo,
           }))
         : agenda;
+
+  const matchAgenda = (l: (typeof lines)[number]): { no: number; title: string } | null => {
+    if (l.agendaNo) return { no: l.agendaNo, title: l.agendaTitle ?? "" };
+    const words = l.text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3);
+    if (!words.length || !agendaRows.length) return null;
+    let best: { no: number; title: string; score: number } | null = null;
+    for (const a of agendaRows) {
+      const hay = `${a.title} ${deptById(a.dept).name}`.toLowerCase();
+      const score = words.reduce((s, w) => s + (hay.includes(w) ? 1 : 0), 0);
+      if (score > 0 && (!best || score > best.score)) best = { no: a.no, title: a.title, score };
+    }
+    return best ? { no: best.no, title: best.title } : null;
+  };
+
+  const taggedLines = lines.map((l) => ({ ...l, matchedAgenda: matchAgenda(l) }));
+  const shown = taggedLines.filter(
+    (l) =>
+      (speaker === "All speakers" || l.who === speaker) &&
+      (agendaFilter === "All agendas" || `Agenda #${l.matchedAgenda?.no}` === agendaFilter) &&
+      l.text.toLowerCase().includes(q.toLowerCase()),
+  );
+  const active = pos > 0 ? [...lines].reverse().find((l) => toSec(l.t) <= pos)?.t : undefined;
   const people = departments.filter(
     (d) => (!onlyDept || d.id === onlyDept) && (!created || created.departmentIds.includes(d.id)),
   );
@@ -483,6 +502,21 @@ export default function MeetingWorkspace({
                       <option key={o}>{o}</option>
                     ))}
                   </select>
+                  {agendaRows.length > 0 && (
+                    <select
+                      aria-label="Agenda item"
+                      value={agendaFilter}
+                      onChange={(e) => setAgendaFilter(e.target.value)}
+                      className="h-9 max-w-56 rounded-lg border border-bd-strong bg-surface px-3 text-xs font-medium text-t1 cursor-pointer"
+                    >
+                      <option value="All agendas">All agendas</option>
+                      {agendaRows.map((a) => (
+                        <option key={a.no} value={`Agenda #${a.no}`}>
+                          {`Agenda #${a.no} · ${a.title}`}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
 
                 <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
@@ -502,18 +536,30 @@ export default function MeetingWorkspace({
                       >
                         {l.t}
                       </button>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-xs font-semibold text-t1">
-                          {l.who} <span className="font-normal text-t3">{l.des}</span>
-                        </span>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {l.who && (
+                            <span className="text-xs font-semibold text-t1">
+                              {l.who} <span className="font-normal text-t3">{l.des}</span>
+                            </span>
+                          )}
+                          {l.matchedAgenda && (
+                            <span className="inline-flex items-center rounded bg-primary-50 px-2 py-0.5 text-[11px] font-semibold text-primary-700 border border-primary-200 max-w-full truncate">
+                              Agenda #{l.matchedAgenda.no}
+                              {l.matchedAgenda.title ? ` · ${l.matchedAgenda.title}` : ""}
+                            </span>
+                          )}
+                        </div>
                         <p className="text-sm text-t1">{l.text}</p>
                       </div>
                     </article>
                   ))}
-                  <p className="flex items-center gap-2 rounded-lg border border-st-due/30 bg-st-due-bg/40 px-3 py-2 text-xs text-st-due">
-                    <Lock size={13} aria-hidden /> 00:46:20–00:50:32 · Transcript capture was paused for confidential
-                    discussion
-                  </p>
+                  {demo && (
+                    <p className="flex items-center gap-2 rounded-lg border border-st-due/30 bg-st-due-bg/40 px-3 py-2 text-xs text-st-due">
+                      <Lock size={13} aria-hidden /> 00:46:20–00:50:32 · Transcript capture was paused for confidential
+                      discussion
+                    </p>
+                  )}
                 </div>
                 <p className="text-xs text-t3">Raw audio is kept for 90 days after proceedings are issued.</p>
               </div>

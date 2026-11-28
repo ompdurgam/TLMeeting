@@ -4,14 +4,14 @@ import { addDays, clockTime, dayNumber, to12Hour, toDmy } from "@/lib/dates";
 import { demoMode } from "@/config/env";
 import { transaction, type Db } from "@/server/db/pool";
 import type { Context } from "@/server/http/context";
-import { ConflictError, ForbiddenError, ValidationError } from "@/server/http/errors";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/server/http/errors";
 import { actionPointRepository } from "@/server/repositories/actionPointRepository";
 import { messageRepository } from "@/server/repositories/messageRepository";
 import { auditRepository } from "@/server/repositories/auditRepository";
 import { departmentRepository } from "@/server/repositories/departmentRepository";
 import { meetingRepository } from "@/server/repositories/meetingRepository";
 import { recordRepository } from "@/server/repositories/recordRepository";
-import type { DraftSave, MeetingCreate, ProceedingsStep } from "@/server/validation/schemas";
+import type { DraftSave, MeetingCreate, MeetingReschedule, ProceedingsStep } from "@/server/validation/schemas";
 import type { LiveSession } from "@/types/portal";
 import { confirmPassword } from "./authService";
 import { timestamp, today } from "./clock";
@@ -24,12 +24,34 @@ export async function publishMeeting(input: MeetingCreate, ctx: Context) {
   const [{ date: now }, at] = await Promise.all([today(), timestamp()]);
   const date = toDmy(input.date);
   if (dayNumber(date) < dayNumber(now)) throw new ValidationError(`Choose a date from ${now} onwards.`);
-  const own = new Set((await departmentRepository.list(ctx.office.id)).map((d) => d.id));
-  if (![...input.departmentIds, ...input.agenda.map((a) => a.dept)].every((d) => own.has(d))) throw new ForbiddenError("A department outside this office was selected.");
+  const deptList = await departmentRepository.list(ctx.office.id);
+  const deptById = new Map(deptList.map((d) => [d.id, d]));
+  if (![...input.departmentIds, ...input.agenda.map((a) => a.dept)].every((d) => deptById.has(d))) throw new ForbiddenError("A department outside this office was selected.");
   const departmentIds = [...new Set([...input.departmentIds, ...input.agenda.map((a) => a.dept)])];
   return transaction(async (db) => {
     const no = await meetingRepository.nextNumber(ctx.office.id, db);
     await meetingRepository.create(ctx.office.id, { no, title: input.title, date, time: to12Hour(input.time), chair: input.chair, venue: input.venue, vc: input.hybrid ? "Video conference" : undefined, vcLink: input.hybrid ? input.vcLink : "", cutoff: cutoffFor(date), departmentIds, agenda: input.agenda }, db);
+    for (const a of input.agenda) {
+      if (a.source === "Auto") continue;
+      const d = deptById.get(a.dept);
+      await actionPointRepository.create(
+        {
+          office: ctx.office.id,
+          code: ctx.office.code,
+          dept: a.dept,
+          title: a.title,
+          officer: d?.nodal || d?.hod || "Nodal Officer",
+          designation: d?.hod || "Department Officer",
+          deadline: input.date,
+          priority: "Normal",
+          meetingNo: no,
+          meetingDate: date,
+          today: now,
+          instruction: a.title,
+        },
+        db,
+      );
+    }
     await auditRepository.add(ctx.office.id, { at, who: ctx.who, what: "Meeting published", target: `Meeting #${no}`, before: "Draft", after: "Agenda Published" }, db);
     for (const dept of departmentIds) await messageRepository.notify(ctx.office.id, { channel: "Portal", dept, meeting: `#${no}`, title: `Agenda published · TL Meeting #${no}`, body: `${date}, ${to12Hour(input.time)}. Please submit your updates before the cut-off.`, date: now, time: clockTime() }, db);
     return { no };
@@ -39,6 +61,47 @@ export async function publishMeeting(input: MeetingCreate, ctx: Context) {
 export async function republishAgenda(ctx: Context) {
   await auditRepository.add(ctx.office.id, { at: await timestamp(), who: ctx.who, what: "Agenda changed and republished", target: `Meeting #${ctx.office.nextNo}`, before: "Agenda Published", after: "Agenda Published" });
   return { no: ctx.office.nextNo };
+}
+
+/** Moves a scheduled/published meeting to another date/time and notifies invited departments. */
+export async function rescheduleMeeting(no: number, input: MeetingReschedule, ctx: Context) {
+  const [{ date: now }, at] = await Promise.all([today(), timestamp()]);
+  const date = toDmy(input.date);
+  if (dayNumber(date) < dayNumber(now)) throw new ValidationError(`Choose a date from ${now} onwards.`);
+  const time = to12Hour(input.time);
+  return transaction(async (db) => {
+    await meetingRepository.lockOffice(ctx.office.id, db);
+    const m = (await meetingRepository.list(ctx.office.id, db)).find((x) => x.no === no);
+    if (!m) throw new NotFoundError("This meeting was not found.");
+    if (m.status !== "Agenda Published" && m.status !== "Scheduled") {
+      throw new ConflictError("Only upcoming scheduled meetings can be rescheduled.");
+    }
+    const cutoff = cutoffFor(date);
+    await meetingRepository.reschedule(ctx.office.id, no, { date, time, cutoff, venue: input.venue }, db);
+    await auditRepository.add(
+      ctx.office.id,
+      { at, who: ctx.who, what: "Meeting rescheduled", target: `Meeting #${no}`, before: `${m.date}, ${m.time}`, after: `${date}, ${time}`, note: input.reason },
+      db,
+    );
+    const invitees = (await meetingRepository.invitees(ctx.office.id))[no];
+    const depts = invitees?.length ? invitees : (await departmentRepository.list(ctx.office.id)).map((d) => d.id);
+    for (const dept of new Set(depts)) {
+      await messageRepository.notify(
+        ctx.office.id,
+        {
+          channel: "Portal",
+          dept,
+          meeting: `#${no}`,
+          title: `Meeting rescheduled · TL Meeting #${no}`,
+          body: `Moved to ${date}, ${time}${input.venue ? ` (${input.venue})` : ""}.${input.reason ? ` Reason: ${input.reason}` : ""}`,
+          date: now,
+          time: clockTime(),
+        },
+        db,
+      );
+    }
+    return { no, date, time, cutoff };
+  });
 }
 
 /* ---------- Draft proceedings: verified by the section, signed by the chair, then issued ---------- */

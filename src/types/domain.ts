@@ -34,6 +34,8 @@ export type Department = {
   color: string;
   hod: string;
   nodal: string;
+  email?: string;
+  mobile?: string;
   index: number; // performance index 0–100
   rank: number;
   trend: number; // rank change vs last meeting (+ is better)

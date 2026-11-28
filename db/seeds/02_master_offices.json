@@ -1,0 +1,35 @@
+[
+  {
+    "id": "cs",
+    "level": "State",
+    "designation": "Chief Secretary",
+    "officer": "Chief Secretary",
+    "jurisdiction": "Whole State",
+    "org": "Secretariat",
+    "scope": "State-level TL meetings",
+    "meeting_name": "State TL Review Meeting",
+    "code": "CS",
+    "section_officer": "TL Section",
+    "section_designation": "Section Officer, TL Section",
+    "reports_to": "State Government",
+    "parichay": "om.cmit",
+    "venues": [
+      "Conference Hall 1",
+      "Committee Room 2",
+      "Chamber"
+    ],
+    "ladder": [
+      "Officer",
+      "HoD",
+      "Secretary",
+      "Chair"
+    ],
+    "head_title": "Head of Department",
+    "is_state": 1,
+    "officers_count": 0,
+    "agenda_total": 0,
+    "next_meeting_no": 0,
+    "last_meeting_no": 0,
+    "sort_order": 0
+  }
+]

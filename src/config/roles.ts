@@ -5,7 +5,7 @@ export const roleInfo: Record<Role, { label: string; home: string }> = {
   chair: { label: "Chair", home: "/chair" },
   section: { label: "Meeting Section", home: "/section" },
   dept: { label: "Department Officer", home: "/dept" },
-  admin: { label: "System Admin", home: "/admin" },
+  admin: { label: "Admin", home: "/admin" },
 };
 export const ROLES = Object.keys(roleInfo) as Role[];
 export const isRole = (x: unknown): x is Role => ROLES.includes(x as Role);

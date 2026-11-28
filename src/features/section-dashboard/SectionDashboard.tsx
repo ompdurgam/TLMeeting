@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   ArrowRight,
   BellRing,
+  Building2,
   CalendarDays,
   CheckCircle2,
   ClipboardEdit,
@@ -107,7 +108,7 @@ export default function SectionDashboard() {
     {
       n: 2,
       title: "Finalize Agenda",
-      meta: `Meeting #${next.no} · ${next.date}`,
+      meta: next.no > 0 ? `Meeting #${next.no} · ${next.date}` : "No meeting scheduled",
       href: "/meetings/new?step=3",
       done: false,
     },
@@ -134,6 +135,9 @@ export default function SectionDashboard() {
         description={`Supporting ${office.designation}. Manage pre-meeting ATRs, agenda, live recording, and proceedings in one cycle.`}
         actions={
           <>
+            <Button variant="secondary" icon={Building2} href="/departments">
+              Map Participants
+            </Button>
             <Button variant="secondary" icon={Mic} href="/live">
               Open Live Console
             </Button>
@@ -143,6 +147,20 @@ export default function SectionDashboard() {
           </>
         }
       />
+
+      {departments.length === 0 && (
+        <Alert
+          tone="info"
+          title="No participants mapped to this office yet"
+          action={
+            <Button size="s" icon={Building2} href="/departments">
+              Map Participants
+            </Button>
+          }
+        >
+          Add the departments, directorates, or officer representatives for {office.designation} before scheduling your first TL meeting.
+        </Alert>
+      )}
 
       {ended && (
         <Alert
@@ -274,8 +292,12 @@ export default function SectionDashboard() {
 
           <Card
             id="atr-tracker"
-            title={`Department ATR Tracker · Meeting #${next.no}`}
-            subtitle={`${submittedCount} of ${tiles.length} departments sent updates (${tiles.filter((d) => d.state === "Partial").length} partial) · cut-off ${next.cutoff}`}
+            title={next.no > 0 ? `Department ATR Tracker · Meeting #${next.no}` : "Department ATR Tracker"}
+            subtitle={
+              next.no > 0
+                ? `${submittedCount} of ${tiles.length} departments sent updates (${tiles.filter((d) => d.state === "Partial").length} partial) · cut-off ${next.cutoff}`
+                : "No upcoming TL meeting scheduled"
+            }
             actions={
               <Button
                 icon={Send}

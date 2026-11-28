@@ -282,6 +282,12 @@ export default function MinutesReview() {
                       <Avatar name={l.who} size={20} />
                       <span className="text-xs font-semibold text-t1">{l.who}</span>
                       <span className="text-[11px] text-t3">{l.des}</span>
+                      {l.agendaNo && (
+                        <span className="inline-flex items-center rounded bg-primary-50 px-1.5 py-0.5 text-[10px] font-semibold text-primary-700 border border-primary-200 max-w-full truncate">
+                          Agenda #{l.agendaNo}
+                          {l.agendaTitle ? ` · ${l.agendaTitle}` : ""}
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs leading-relaxed text-t1">{l.text}</p>
                   </div>

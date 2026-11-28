@@ -23,10 +23,16 @@ async function notConfidential(ctx: Context) {
 }
 const language = (text: string) => (/[\u0900-\u097f]/.test(text) ? ("HI" as const) : ("EN" as const));
 
+async function activeAgenda(ctx: Context): Promise<{ agendaNo?: number; agendaTitle?: string }> {
+  const [live, agendas] = await Promise.all([meetingRepository.live(ctx.office.id), meetingRepository.agendas(ctx.office.id)]);
+  const item = (agendas[ctx.office.nextNo] ?? []).find((a) => a.no === live.item);
+  return item ? { agendaNo: item.no, agendaTitle: item.title } : {};
+}
+
 /** A line typed by the section, with or without a recording. */
 export async function addLine(input: z.infer<typeof liveLine>, ctx: Context) {
   await notConfidential(ctx);
-  await liveRepository.addLine(ctx.office.id, { at: input.at, ...(await speaker(input.speaker, ctx)), text: input.text, lang: language(input.text) });
+  await liveRepository.addLine(ctx.office.id, { at: input.at, ...(await speaker(input.speaker, ctx)), text: input.text, lang: language(input.text), ...(await activeAgenda(ctx)) });
 }
 
 /** A few seconds of the meeting, transcribed and added. The audio itself is not kept. */
@@ -35,7 +41,7 @@ export async function addClip(input: z.infer<typeof liveClip>, ctx: Context) {
   const text = (await transcribeVoice({ mimeType: input.mimeType, data: input.data }, true)).text;
   if (!text) return { added: false };
   await notConfidential(ctx); // it may have been switched on while this was being transcribed
-  await liveRepository.addLine(ctx.office.id, { at: input.at, ...(await speaker(input.speaker, ctx)), text, lang: language(text) });
+  await liveRepository.addLine(ctx.office.id, { at: input.at, ...(await speaker(input.speaker, ctx)), text, lang: language(text), ...(await activeAgenda(ctx)) });
   return { added: true };
 }
 

@@ -42,7 +42,7 @@ export default function ReportBody({ id, dept, range }: { id: string; dept: stri
           ))}
         </div>
       )}
-      <Card title="Data" subtitle={`${b.rows.length} rows · ${period} · sample data`} pad={false}>
+      <Card title="Data" subtitle={`${b.rows.length} rows · ${period}`} pad={false}>
         {b.rows.length === 0 ? (
           <p className="body-m muted" style={{ padding: 20 }}>
             No records match this department and period.

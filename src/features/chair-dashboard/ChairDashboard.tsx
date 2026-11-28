@@ -159,75 +159,100 @@ export default function ChairDashboard() {
       </div>
 
       {/* 2 · Next TL Meeting Hero */}
-      <section
-        aria-labelledby="next-h"
-        className="relative overflow-hidden rounded-lg border border-bd border-t-4 border-t-primary-600 bg-surface p-6"
-      >
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
+      {next.no === 0 ? (
+        <section
+          aria-labelledby="next-h"
+          className="relative overflow-hidden rounded-lg border border-bd border-t-4 border-t-primary-600 bg-surface p-6"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1.5">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-subtle px-2.5 py-1 text-xs font-semibold text-t2">
                 <CalendarClock size={14} aria-hidden />
-                {w.running ? "TL Meeting in progress" : "Next TL Meeting"} · #{next.no}
+                No upcoming TL scheduled
               </span>
-              {!w.running && <Countdown label={next.countdown} />}
-            </div>
-
-            <h2 id="next-h" className="text-xl font-bold tracking-tight text-t1 sm:text-2xl">
-              {next.day}, {next.date}, {next.time}
-            </h2>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-t2 sm:text-sm">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin size={15} className="text-primary-600" aria-hidden /> {next.venue}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Video size={15} className="text-primary-600" aria-hidden /> {next.vc || "In person"}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ClipboardList size={15} className="text-primary-600" aria-hidden /> {w.agendaTotal} agenda items
-              </span>
-            </div>
-
-            <div className="mt-1 max-w-md rounded-lg border border-bd bg-subtle p-3">
-              <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-t1">
-                <span>Department ATRs received</span>
-                <span className="tabular-nums">
-                  <strong>{next.updatesReceived}</strong> / {next.updatesTotal}
-                </span>
-              </div>
-              <Progress
-                value={next.updatesReceived}
-                max={next.updatesTotal}
-                tone="accent"
-                label="Department updates received"
-              />
-              <p className="mt-1.5 text-[11px] text-t2">
-                Cut-off {next.cutoff} · {Math.max(0, next.updatesTotal - next.updatesReceived)} departments yet to submit
+              <h2 id="next-h" className="text-xl font-bold tracking-tight text-t1">
+                No TL meeting scheduled yet
+              </h2>
+              <p className="text-sm text-t2">
+                Schedule a new TL meeting to publish an agenda and collect department ATR updates.
               </p>
             </div>
+            <Button icon={CalendarClock} href="/meetings/new">
+              Create TL Meeting
+            </Button>
           </div>
+        </section>
+      ) : (
+        <section
+          aria-labelledby="next-h"
+          className="relative overflow-hidden rounded-lg border border-bd border-t-4 border-t-primary-600 bg-surface p-6"
+        >
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
+                  <CalendarClock size={14} aria-hidden />
+                  {w.running ? "TL Meeting in progress" : "Next TL Meeting"} · #{next.no}
+                </span>
+                {!w.running && <Countdown label={next.countdown} />}
+              </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 lg:flex-col lg:items-stretch lg:min-w-56">
-            {nextMeeting && <StartMeeting meeting={nextMeeting} size="l" />}
-            <Button variant="ai" icon={Sparkles} href="/chair/brief" size={demo ? "l" : "m"}>
-              Open Pre-Meeting Brief
-            </Button>
-            <Button variant="secondary" icon={ClipboardList} href={`/meetings/${next.id}?tab=agenda`}>
-              View Agenda
-            </Button>
-            {next.vcLink && (
-              <Button
-                variant="secondary"
-                icon={Video}
-                onClick={() => window.open(next.vcLink, "_blank", "noopener,noreferrer")}
-              >
-                Join VC
+              <h2 id="next-h" className="text-xl font-bold tracking-tight text-t1 sm:text-2xl">
+                {next.day}, {next.date}, {next.time}
+              </h2>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-t2 sm:text-sm">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin size={15} className="text-primary-600" aria-hidden /> {next.venue}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Video size={15} className="text-primary-600" aria-hidden /> {next.vc || "In person"}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ClipboardList size={15} className="text-primary-600" aria-hidden /> {w.agendaTotal} agenda items
+                </span>
+              </div>
+
+              <div className="mt-1 max-w-md rounded-lg border border-bd bg-subtle p-3">
+                <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-t1">
+                  <span>Department ATRs received</span>
+                  <span className="tabular-nums">
+                    <strong>{next.updatesReceived}</strong> / {next.updatesTotal}
+                  </span>
+                </div>
+                <Progress
+                  value={next.updatesReceived}
+                  max={next.updatesTotal}
+                  tone="accent"
+                  label="Department updates received"
+                />
+                <p className="mt-1.5 text-[11px] text-t2">
+                  Cut-off {next.cutoff} · {Math.max(0, next.updatesTotal - next.updatesReceived)} departments yet to submit
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 lg:flex-col lg:items-stretch lg:min-w-56">
+              {nextMeeting && <StartMeeting meeting={nextMeeting} size="l" />}
+              <Button variant="ai" icon={Sparkles} href="/chair/brief" size={demo ? "l" : "m"}>
+                Open Pre-Meeting Brief
               </Button>
-            )}
+              <Button variant="secondary" icon={ClipboardList} href={`/meetings/${next.id}?tab=agenda`}>
+                View Agenda
+              </Button>
+              {next.vcLink && (
+                <Button
+                  variant="secondary"
+                  icon={Video}
+                  onClick={() => window.open(next.vcLink, "_blank", "noopener,noreferrer")}
+                >
+                  Join VC
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <UpcomingMeetings />
 

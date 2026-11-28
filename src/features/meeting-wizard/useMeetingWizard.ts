@@ -50,7 +50,7 @@ export function useMeetingWizard() {
 
   // "Edit agenda" opens the wizard at a step for the already published meeting #42
   const [editing, setEditing] = useState(false);
-  const no = published ?? (editing ? next.no : Math.max(...meetings.map((m) => m.no), ...added.map((m) => m.no)) + 1);
+  const no = published ?? (editing ? next.no : Math.max(0, ...meetings.map((m) => m.no), ...added.map((m) => m.no)) + 1);
   // Step 1
   const [title, setTitle] = useState(`${office.meetingName} – ${monthOf(toIso(addDays(today.date, 18)))}`);
   const [chair, setChair] = useState(office.designation);
@@ -68,7 +68,7 @@ export function useMeetingWizard() {
   const [items, setItems] = useState<Item[]>(() => itemsFrom(w.actionPoints.filter((a) => a.chairLevel)));
   const [groupByDept, setGroupByDept] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
-  const [manual, setManual] = useState({ title: "", dept: departments[0].id, minutes: "6" });
+  const [manual, setManual] = useState({ title: "", dept: departments[0]?.id ?? "", minutes: "6" });
   // Step 4
   const [channels, setChannels] = useState({ WhatsApp: true, SMS: true, Portal: true, Email: false, IVR: false });
   const [msgLang, setMsgLang] = useState<"en" | "state" | "both">("en");

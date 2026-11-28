@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { cssVariables } from "@/theme/cssVariables";
 import { fontClasses } from "@/theme/fonts";
 import MuiProvider from "@/theme/MuiProvider";

@@ -30,7 +30,7 @@ export async function personFor(role: Role, office: OfficeSetup): Promise<{ who:
   return { who: u.name, designation: u.designation, dept: role === "dept" ? (u.dept ?? undefined) : undefined };
 }
 
-/** Demo mode only: anyone can be anyone. Role and office come from the address, through middleware. */
+/** Demo mode only: anyone can be anyone. Role and office come from the address, through the proxy (src/proxy.ts). */
 async function demoContext(api: boolean): Promise<Context> {
   const [h, jar] = await Promise.all([headers(), cookies()]);
   const asked = api ? jar.get("tl-role")?.value : h.get("x-role");
@@ -47,7 +47,7 @@ async function demoContext(api: boolean): Promise<Context> {
 const resolve = cache(async (apiPath: string | null): Promise<Context> => {
   const api = apiPath !== null;
   if (demoMode()) return demoContext(api);
-  // Pages pass through the middleware, which sets this itself. The API does not, so there the header is never read.
+  // Pages pass through the proxy, which sets this itself. The API does not, so there the header is never read.
   const path = apiPath ?? (await headers()).get("x-path") ?? "";
   const session = await readSession();
   if (!session) {

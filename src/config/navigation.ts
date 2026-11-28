@@ -21,6 +21,7 @@ export const nav: Record<Role, NavItem[]> = {
   ],
   section: [
     { label: "TL Cycle Home", href: "/section", icon: LayoutDashboard },
+    { label: "Participants", href: "/departments", icon: Building2 },
     { label: "Meetings & Agenda", href: "/meetings", icon: CalendarDays },
     { label: "Live TL Console", href: "/live", icon: Mic },
     { label: "Minutes & Review", href: "/review", icon: Sparkles, badge: "reviews" },

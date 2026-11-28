@@ -27,8 +27,8 @@ export type OfficeChoice = Pick<Office, "id" | "designation" | "jurisdiction">;
 
 export type AgendaItem = { no: number; title: string; dept: string; minutes: number; used?: number; status: "Done" | "Current" | "Upcoming" | "Skipped"; source: "Auto" | "AI" | "Manual"; fileNo?: string };
 export type Speaker = { name: string; designation: string };
-export type TranscriptLine = { t: string; speaker: Speaker | null; lang: "EN" | "HI"; text: string; marks?: { text: string; kind: "decision" | "action" | "deadline" }[]; confidential?: string };
-export type SpokenLine = { t: string; who: string; des: string; text: string };
+export type TranscriptLine = { t: string; speaker: Speaker | null; lang: "EN" | "HI"; text: string; marks?: { text: string; kind: "decision" | "action" | "deadline" }[]; confidential?: string; agendaNo?: number; agendaTitle?: string };
+export type SpokenLine = { t: string; who: string; des: string; text: string; agendaNo?: number; agendaTitle?: string };
 export type Decision = { text: string; dept: string; ts: string };
 export type DraftParagraph = { id: string; section: string; text: string; /** Reviewed Hindi; taken from the glossary when empty */ alt: string; confidence: Confidence; state: "pending" | "accepted" | "rejected"; editing?: boolean };
 export type DraftRow = { id: string; action: string; dept: string; officer: string; deadline: string; priority: Priority; confidence: Confidence; ts: string; verified: boolean };
