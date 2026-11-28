@@ -31,14 +31,14 @@ export function Card({
   return (
     <section
       aria-labelledby={id ? `${id}-t` : undefined}
-      className={`flex flex-col rounded-lg border ${
+      className={`flex min-w-0 flex-col rounded-lg border ${
         ai
           ? "border-ai-border bg-surface"
           : "border-bd bg-surface"
       } ${className}`}
     >
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-bd/80 px-5 py-4">
+        <header className="flex flex-col gap-3 border-b border-bd/80 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:px-5 sm:py-4">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               {ai && <Sparkles size={17} className="text-ai-icon" aria-hidden />}
@@ -51,12 +51,12 @@ export function Card({
             </div>
             {subtitle && <p className="text-sm text-t2">{subtitle}</p>}
           </div>
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+          {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={pad ? "flex-1 p-5" : "flex-1"}>{children}</div>
+      <div className={pad ? "flex-1 min-w-0 p-4 sm:p-5" : "flex-1 min-w-0"}>{children}</div>
       {footer && (
-        <footer className="flex items-center justify-end border-t border-bd/80 bg-subtle/50 px-5 py-2.5 rounded-b-xl">
+        <footer className="flex items-center justify-end border-t border-bd/80 bg-subtle/50 px-4 py-2.5 sm:px-5 rounded-b-xl">
           <Button variant="ghost" size="s" href={footer.href} iconRight={ArrowRight}>
             {footer.label}
           </Button>

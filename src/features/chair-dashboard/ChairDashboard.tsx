@@ -162,7 +162,7 @@ export default function ChairDashboard() {
       {next.no === 0 ? (
         <section
           aria-labelledby="next-h"
-          className="relative overflow-hidden rounded-lg border border-bd border-t-4 border-t-primary-600 bg-surface p-6"
+          className="relative overflow-hidden rounded-lg border border-bd border-t-4 border-t-primary-600 bg-surface p-4 sm:p-6"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-1.5">
@@ -185,7 +185,7 @@ export default function ChairDashboard() {
       ) : (
         <section
           aria-labelledby="next-h"
-          className="relative overflow-hidden rounded-lg border border-bd border-t-4 border-t-primary-600 bg-surface p-6"
+          className="relative overflow-hidden rounded-lg border border-bd border-t-4 border-t-primary-600 bg-surface p-4 sm:p-6"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 flex-1 flex-col gap-3">

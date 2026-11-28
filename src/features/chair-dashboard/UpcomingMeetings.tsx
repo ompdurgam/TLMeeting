@@ -65,7 +65,7 @@ export default function UpcomingMeetings() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/meetings/${m.id}`}
-                      className="text-sm font-semibold text-t1 hover:text-primary-600 transition-colors truncate"
+                      className="text-sm font-semibold text-t1 hover:text-primary-600 transition-colors break-words"
                     >
                       {`#${m.no} · ${m.title}`}
                     </Link>

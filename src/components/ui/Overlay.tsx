@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle2, HelpCircle, X, XCircle } from "@/components/icons";
 
 /* ---------- Side drawer ---------- */
@@ -31,9 +32,9 @@ export function Drawer({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
         className="fixed inset-0 bg-t1/35 backdrop-blur-[1px] transition-opacity"
@@ -47,7 +48,7 @@ export function Drawer({
         style={{ width: `min(${width}px, 100vw)` }}
         className="relative z-10 flex h-full flex-col border-l border-bd bg-surface shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-bd px-6 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-bd px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 className="text-lg font-semibold text-t1" id={id}>
               {title}
@@ -63,19 +64,20 @@ export function Drawer({
             <X size={18} />
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto p-6">{children}</div>
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
         {footer && (
-          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-bd bg-subtle px-6 py-4">
+          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-bd bg-subtle px-4 py-3 sm:px-6 sm:py-4">
             {footer}
           </footer>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
 /* ---------- Modal (S/M/L) ---------- */
-const maxWidths = { s: "max-w-md", m: "max-w-xl", l: "max-w-4xl" };
+const modalMaxWidths = { s: "28rem", m: "36rem", l: "56rem" };
 export function Modal({
   open,
   onClose,
@@ -101,12 +103,12 @@ export function Modal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <>
       <div
-        className="fixed inset-0 bg-t1/40 backdrop-blur-[1px]"
+        className="fixed inset-0 z-50 bg-t1/40 backdrop-blur-[1px]"
         onClick={onClose}
         aria-hidden
       />
@@ -114,10 +116,19 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
-        className={`relative z-10 flex max-h-[90vh] w-full flex-col rounded-2xl border border-bd bg-surface shadow-2xl ${maxWidths[size]}`}
+        style={{
+          position: "fixed",
+          inset: 0,
+          margin: "auto",
+          width: "calc(100% - 1.5rem)",
+          maxWidth: modalMaxWidths[size],
+          height: "fit-content",
+          maxHeight: "90dvh",
+        }}
+        className="z-50 flex flex-col overflow-hidden rounded-2xl border border-bd bg-surface shadow-2xl"
       >
-        <header className="flex items-center justify-between gap-3 border-b border-bd px-6 py-4">
-          <h2 className="text-lg font-semibold text-t1" id={id}>
+        <header className="flex items-center justify-between gap-3 border-b border-bd px-4 py-3 sm:px-6 sm:py-4">
+          <h2 className="min-w-0 truncate text-base sm:text-lg font-semibold text-t1" id={id}>
             {title}
           </h2>
           <button
@@ -129,14 +140,15 @@ export function Modal({
             <X size={18} />
           </button>
         </header>
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">{children}</div>
         {footer && (
-          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-bd bg-subtle/60 px-6 py-4 rounded-b-2xl">
+          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-bd bg-subtle/60 px-4 py-3 sm:px-6 sm:py-4 rounded-b-2xl">
             {footer}
           </footer>
         )}
       </div>
-    </div>
+    </>,
+    document.body,
   );
 }
 
@@ -156,7 +168,7 @@ export function Tabs<T extends string>({
     return (
       <div
         role="tablist"
-        className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-sunken p-1 border border-bd/60"
+        className="inline-flex w-full sm:w-auto max-w-full flex-wrap items-center gap-1 rounded-lg bg-sunken p-1 border border-bd/60"
       >
         {tabs.map((t) => {
           const active = t.id === value;
@@ -193,7 +205,7 @@ export function Tabs<T extends string>({
   }
 
   return (
-    <div role="tablist" className="flex items-center gap-1 overflow-x-auto border-b border-bd">
+    <div role="tablist" className="flex flex-wrap items-center gap-1 border-b border-bd">
       {tabs.map((t) => {
         const active = t.id === value;
         return (
@@ -205,7 +217,7 @@ export function Tabs<T extends string>({
             disabled={t.disabled}
             title={t.disabled ? t.why : undefined}
             onClick={() => onChange(t.id)}
-            className={`relative inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+            className={`relative inline-flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
               active
                 ? "border-primary-600 text-primary-600 font-semibold"
                 : "border-transparent text-t2 hover:text-t1 hover:border-bd-strong"

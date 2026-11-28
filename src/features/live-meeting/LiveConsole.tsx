@@ -323,7 +323,7 @@ export default function LiveConsole() {
     : shown;
 
   return (
-    <div className="flex h-screen flex-col bg-canvas text-t1 overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-canvas text-t1 lg:h-screen lg:overflow-hidden">
       <a href="#transcript" className="skip-link">
         Skip to live transcript
       </a>

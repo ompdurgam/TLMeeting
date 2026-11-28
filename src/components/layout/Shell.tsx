@@ -222,7 +222,7 @@ function Header({ role, offices, onMenu }: { role: Role; offices: OfficeChoice[]
                 : `/actions?q=${encodeURIComponent(q)}`,
             );
           }}
-          className="relative mx-auto flex h-9.5 w-full max-w-md flex-1 items-center rounded-lg border border-bd bg-canvas px-3 text-t2 transition-all focus-within:border-primary-600 focus-within:bg-surface focus-within:ring-2 focus-within:ring-primary-500/20"
+          className="relative mx-auto flex h-9.5 min-w-0 w-full max-w-md flex-1 items-center rounded-lg border border-bd bg-canvas px-3 text-t2 transition-all focus-within:border-primary-600 focus-within:bg-surface focus-within:ring-2 focus-within:ring-primary-500/20"
         >
           <Search size={16} className="mr-2 shrink-0 text-t3" aria-hidden />
           <input
@@ -264,7 +264,7 @@ function Header({ role, offices, onMenu }: { role: Role; offices: OfficeChoice[]
               onClick={() => setDisplayOpen((v) => !v)}
             />
             {displayOpen && (
-              <div className="absolute right-0 mt-2 w-72 rounded-xl border border-bd bg-surface p-4 shadow-xl z-50 grid grid-cols-[auto_1fr] items-center gap-3">
+              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-bd bg-surface p-4 shadow-xl z-50 grid grid-cols-[auto_1fr] items-center gap-3">
                 <span className="text-xs font-medium text-t2">Language</span>
                 <div className="justify-self-end">
                   <LanguageToggle />
@@ -307,7 +307,7 @@ function Header({ role, offices, onMenu }: { role: Role; offices: OfficeChoice[]
             {userOpen && (
               <div
                 role="menu"
-                className="absolute right-0 mt-2 w-76 max-h-[80vh] overflow-y-auto rounded-xl border border-bd bg-surface p-1.5 shadow-xl z-50"
+                className="absolute right-0 mt-2 w-76 max-w-[calc(100vw-1.5rem)] max-h-[80vh] overflow-y-auto rounded-xl border border-bd bg-surface p-1.5 shadow-xl z-50"
               >
                 {w.demo && (
                   <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-t3">
@@ -613,7 +613,7 @@ export default function Shell({ role, offices, children }: { role: Role; offices
   const [mobileOpen, setMobileOpen] = useState(false);
   const w = usePortal();
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-t1">
+    <div className="flex min-h-screen flex-col bg-canvas text-t1 overflow-x-clip max-w-full">
       <a href="#main" className="skip-link">
         Skip to main content
       </a>
@@ -624,7 +624,7 @@ export default function Shell({ role, offices, children }: { role: Role; offices
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 focus:outline-none"
+            className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-1 flex-col gap-4 px-3 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8 focus:outline-none"
           >
             <OfflineBanner />
             {children}

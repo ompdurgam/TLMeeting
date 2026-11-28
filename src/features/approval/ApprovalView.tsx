@@ -229,7 +229,7 @@ export default function Approval() {
           >
             <article
               style={{ transform: `scale(${zoom / 100})`, transformOrigin: "top center" }}
-              className="w-full max-w-[210mm] min-h-[297mm] h-fit shrink-0 rounded-sm border border-bd bg-surface p-10 text-sm leading-relaxed text-t1 shadow-md sm:p-14 print:border-0 print:shadow-none"
+              className="w-full max-w-[210mm] min-h-[60vh] sm:min-h-[297mm] h-fit shrink-0 rounded-sm border border-bd bg-surface p-5 text-sm leading-relaxed text-t1 shadow-md sm:p-14 print:border-0 print:shadow-none"
             >
               {page === 1 ? (
                 <div className="space-y-4">

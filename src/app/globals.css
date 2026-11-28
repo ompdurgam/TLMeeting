@@ -93,9 +93,17 @@ img { max-width: 100%; display: block; }
 }
 
 
+@layer base {
+  [class*="grid-cols-"] > * {
+    min-width: 0;
+  }
+}
+
 html {
   font-size: calc(16px * var(--scale));
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -106,6 +114,11 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  :root { --gap: 16px; --gap-s: 12px; }
 }
 
 :focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
