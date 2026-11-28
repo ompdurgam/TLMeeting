@@ -225,11 +225,11 @@ export default function Approval() {
             tabIndex={0}
             role="region"
             aria-label="Document"
-            className="flex justify-center overflow-auto p-6 sm:p-8 max-h-[75vh]"
+            className="flex items-start justify-center overflow-auto p-6 sm:p-8 max-h-[78vh]"
           >
             <article
               style={{ transform: `scale(${zoom / 100})`, transformOrigin: "top center" }}
-              className="w-full max-w-[720px] rounded-lg border border-bd bg-surface p-8 text-sm leading-relaxed text-t1 shadow-md sm:p-12"
+              className="w-full max-w-[210mm] min-h-[297mm] h-fit shrink-0 rounded-sm border border-bd bg-surface p-10 text-sm leading-relaxed text-t1 shadow-md sm:p-14 print:border-0 print:shadow-none"
             >
               {page === 1 ? (
                 <div className="space-y-4">
