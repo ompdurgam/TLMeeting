@@ -156,14 +156,16 @@ Start the application using [`ecosystem.config.cjs`](ecosystem.config.cjs), save
 cd /opt/tl-portal
 pm2 start ecosystem.config.cjs
 pm2 save
-pm2 startup
+sudo env PATH=$PATH:$(dirname $(which node)) pm2 startup systemd -u $USER --hp $HOME
 ```
 
-Run the `sudo env PATH=...` command that `pm2 startup` prints, then verify:
+Verify status and useful PM2 commands:
 
 ```bash
-pm2 status
-pm2 logs tl-portal
+pm2 status             # Check process status
+pm2 logs tl-portal     # Tail live logs
+pm2 monit              # Live CPU/memory monitor
+pm2 reload tl-portal   # Zero-downtime reload
 ```
 
 ---
@@ -246,12 +248,7 @@ npm run db:restore -- backups/<backup-file>.sql.gz
 Pull the latest code, install dependencies, run migrations, rebuild, and zero-downtime reload PM2:
 
 ```bash
-cd /opt/tl-portal
-git pull origin main
-npm ci
-npm run db:migrate
-npm run build
-pm2 reload tl-portal
+cd /opt/tl-portal && git pull origin main && npm ci && npm run db:migrate && npm run build && pm2 reload tl-portal
 ```
 
 ---
