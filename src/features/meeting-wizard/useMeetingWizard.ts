@@ -91,8 +91,24 @@ export function useMeetingWizard() {
       setEditing(true);
       setTitle(`${office.meetingName} – ${monthOf(toIso(next.date))}`);
       setDate(next.date.split("-").reverse().join("-"));
+      if (w.agenda.length > 0) {
+        const existing: Item[] = w.agenda.map((a) => ({
+          id: `existing-${a.no}`,
+          title: a.title,
+          dept: a.dept,
+          minutes: a.minutes,
+          source: a.source,
+          include: true,
+        }));
+        const existingTitles = new Set(existing.map((e) => `${e.dept}:${e.title.trim().toLowerCase()}`));
+        const extra = itemsFrom(carryForwardSource).filter(
+          (x) => !existingTitles.has(`${x.dept}:${x.title.trim().toLowerCase()}`),
+        );
+        setItems([...existing, ...extra]);
+        setSelected((prev) => [...new Set([...prev, ...existing.map((e) => e.dept)])]);
+      }
     }
-  }, [office.meetingName, next.date]);
+  }, [office.meetingName, next.date, w.agenda, carryForwardSource]);
 
   const included = items.filter((i) => i.include);
   const totalMin = included.reduce((a, b) => a + b.minutes, 0);
@@ -112,8 +128,13 @@ export function useMeetingWizard() {
 
   const publish = async () => {
     if (problems.length) return;
-    const body = { title: title.trim(), date, time, chair, venue, hybrid, vcLink: vcLink.startsWith("https://") ? vcLink : "", departmentIds: selected, agenda: included.map((x) => ({ title: x.title, dept: x.dept, minutes: x.minutes, source: x.source })) };
-    const done = await run(() => (editing ? api<{ no: number }>("POST", "/meetings/next/agenda") : api<{ no: number }>("POST", "/meetings", body)));
+    const agendaPayload = included.map((x) => ({ title: x.title, dept: x.dept, minutes: x.minutes, source: x.source }));
+    const body = { title: title.trim(), date, time, chair, venue, hybrid, vcLink: vcLink.startsWith("https://") ? vcLink : "", departmentIds: selected, agenda: agendaPayload };
+    const done = await run(() =>
+      editing
+        ? api<{ no: number }>("POST", "/meetings/next/agenda", { departmentIds: selected, agenda: agendaPayload })
+        : api<{ no: number }>("POST", "/meetings", body),
+    );
     if (done) setPublished(done.data.no);
   };
   const noWhatsApp = !w.demo ? [] : selected.filter((d) => !officers[d].wa);

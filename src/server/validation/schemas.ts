@@ -46,6 +46,8 @@ export const meetingCreate = z.object({
   agenda: z.array(z.object({ title: text(255), dept: id, minutes: z.number().int().min(1).max(240), source: z.enum(["Auto", "AI", "Manual"]) })).min(1).max(100),
 });
 export type MeetingCreate = z.infer<typeof meetingCreate>;
+export const agendaUpdate = meetingCreate.pick({ departmentIds: true, agenda: true });
+export type AgendaUpdate = z.infer<typeof agendaUpdate>;
 
 export const meetingReschedule = z.object({
   date: isoDate,

@@ -69,6 +69,21 @@ export const meetingRepository = {
     await execute("INSERT INTO tbl_meeting_departments (office_id, meeting_no, dept_id) VALUES ?", [m.departmentIds.map((d) => [office, m.no, d])], db);
     if (m.agenda.length) await execute("INSERT INTO tbl_agenda_items (office_id, meeting_no, no, title, dept_id, minutes, source) VALUES ?", [m.agenda.map((a, i) => [office, m.no, i + 1, a.title, a.dept, a.minutes, a.source])], db);
   },
+  async replaceAgenda(office: string, no: number, departmentIds: string[], agenda: { title: string; dept: string; minutes: number; source: string }[], db: Db) {
+    await execute("DELETE FROM tbl_meeting_departments WHERE office_id = ? AND meeting_no = ?", [office, no], db);
+    if (departmentIds.length) {
+      await execute("INSERT INTO tbl_meeting_departments (office_id, meeting_no, dept_id) VALUES ?", [departmentIds.map((d) => [office, no, d])], db);
+    }
+    await execute("DELETE FROM tbl_agenda_items WHERE office_id = ? AND meeting_no = ?", [office, no], db);
+    if (agenda.length) {
+      await execute("INSERT INTO tbl_agenda_items (office_id, meeting_no, no, title, dept_id, minutes, source) VALUES ?", [agenda.map((a, i) => [office, no, i + 1, a.title, a.dept, a.minutes, a.source])], db);
+    }
+    await execute(
+      "UPDATE tbl_meetings SET departments_count = ?, status = CASE WHEN status = 'Scheduled' THEN 'Agenda Published' ELSE status END WHERE office_id = ? AND no = ?",
+      [departmentIds.length, office, no],
+      db,
+    );
+  },
   /** Puts an item after another one; the rest move down by one. */
   async insertItem(office: string, meeting: number, after: number, a: { title: string; dept: string }, db: Db) {
     await execute("UPDATE tbl_agenda_items SET no = no + 1 WHERE office_id = ? AND meeting_no = ? AND no > ? ORDER BY no DESC", [office, meeting, after], db);

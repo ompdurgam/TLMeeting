@@ -72,6 +72,7 @@ export default function MeetingWorkspace({
     demo,
     office,
     agenda,
+    agendas,
     agendaTotal,
     departments,
     updates: deptUpdates,
@@ -146,19 +147,20 @@ export default function MeetingWorkspace({
 
   const why = blocked(tab);
   const [agendaFilter, setAgendaFilter] = useState("All agendas");
+  const rawMeetingAgenda = agendas[meeting.no] ?? created?.agenda ?? (meeting.no === next.no ? agenda : []);
   const agendaRows: { no: number; title: string; dept: string; minutes: number; used?: number; fileNo?: string }[] =
-    created
-      ? created.agenda.filter((a) => !onlyDept || a.dept === onlyDept)
-      : onlyDept
+    rawMeetingAgenda.length > 0
+      ? rawMeetingAgenda.filter((a) => !onlyDept || a.dept === onlyDept)
+      : onlyDept && meeting.no === next.no
         ? departmentItems.map((i) => ({
-          no: i.agendaNo,
-          title: i.title,
-          dept: onlyDept,
-          minutes: 6,
-          used: undefined as number | undefined,
-          fileNo: i.fileNo,
-        }))
-        : agenda;
+            no: i.agendaNo,
+            title: i.title,
+            dept: onlyDept,
+            minutes: 6,
+            used: undefined as number | undefined,
+            fileNo: i.fileNo,
+          }))
+        : [];
 
   const ownAgendaNos = new Set(agendaRows.map((a) => a.no));
   const matchAgenda = (l: (typeof lines)[number]): { no: number; title: string } | null => {
@@ -376,34 +378,45 @@ export default function MeetingWorkspace({
 
           {tab === "agenda" && (
             <Card pad={false} title={onlyDept ? "Your department's items" : "Agenda"}>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-bd bg-subtle/60 text-xs font-semibold uppercase tracking-wider text-t2">
-                    <tr>
-                      <th className="px-4 py-3">No.</th>
-                      <th className="px-4 py-3">Item</th>
-                      <th className="px-4 py-3">Department</th>
-                      <th className="px-4 py-3">File no.</th>
-                      <th className="px-4 py-3 text-right">Time</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-bd">
-                    {agendaRows.map((a) => (
-                      <tr key={a.no} className="hover:bg-subtle/60">
-                        <td className="px-4 py-3 font-mono font-bold text-t1">{a.no}</td>
-                        <td className="px-4 py-3 font-medium text-t1">{a.title}</td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <DeptTag name={deptById(a.dept).short} color={deptById(a.dept).color} />
-                        </td>
-                        <td className="px-4 py-3 font-mono text-xs text-t2">{a.fileNo ?? "—"}</td>
-                        <td className="px-4 py-3 text-right tabular-nums text-t2">
-                          {held && a.used ? `${Math.round(a.used)} of ${a.minutes} min` : `${a.minutes} min`}
-                        </td>
+              {agendaRows.length === 0 ? (
+                <div className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-t2">No agenda items added to this meeting yet.</p>
+                  {role === "section" && meeting.id === next.id && !held && (
+                    <Button size="s" icon={ClipboardEdit} href="/meetings/new?step=3">
+                      Add agenda items
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-bd bg-subtle/60 text-xs font-semibold uppercase tracking-wider text-t2">
+                      <tr>
+                        <th className="px-4 py-3">No.</th>
+                        <th className="px-4 py-3">Item</th>
+                        <th className="px-4 py-3">Department</th>
+                        <th className="px-4 py-3">File no.</th>
+                        <th className="px-4 py-3 text-right">Time</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-bd">
+                      {agendaRows.map((a) => (
+                        <tr key={a.no} className="hover:bg-subtle/60">
+                          <td className="px-4 py-3 font-mono font-bold text-t1">{a.no}</td>
+                          <td className="px-4 py-3 font-medium text-t1">{a.title}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <DeptTag name={deptById(a.dept).short} color={deptById(a.dept).color} />
+                          </td>
+                          <td className="px-4 py-3 font-mono text-xs text-t2">{a.fileNo ?? "—"}</td>
+                          <td className="px-4 py-3 text-right tabular-nums text-t2">
+                            {held && a.used ? `${Math.round(a.used)} of ${a.minutes} min` : `${a.minutes} min`}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </Card>
           )}
 

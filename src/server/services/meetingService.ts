@@ -11,7 +11,7 @@ import { auditRepository } from "@/server/repositories/auditRepository";
 import { departmentRepository } from "@/server/repositories/departmentRepository";
 import { meetingRepository } from "@/server/repositories/meetingRepository";
 import { recordRepository } from "@/server/repositories/recordRepository";
-import type { DraftSave, MeetingCreate, MeetingReschedule, ProceedingsStep } from "@/server/validation/schemas";
+import type { AgendaUpdate, DraftSave, MeetingCreate, MeetingReschedule, ProceedingsStep } from "@/server/validation/schemas";
 import type { LiveSession } from "@/types/portal";
 import { confirmPassword } from "./authService";
 import { timestamp, today } from "./clock";
@@ -58,9 +58,51 @@ export async function publishMeeting(input: MeetingCreate, ctx: Context) {
   });
 }
 
-export async function republishAgenda(ctx: Context) {
-  await auditRepository.add(ctx.office.id, { at: await timestamp(), who: ctx.who, what: "Agenda changed and republished", target: `Meeting #${ctx.office.nextNo}`, before: "Agenda Published", after: "Agenda Published" });
-  return { no: ctx.office.nextNo };
+export async function republishAgenda(input: AgendaUpdate, ctx: Context) {
+  const no = ctx.office.nextNo;
+  if (!no) throw new NotFoundError("No upcoming meeting found.");
+  const [{ date: now }, at, deptList, existingAps] = await Promise.all([
+    today(),
+    timestamp(),
+    departmentRepository.list(ctx.office.id),
+    actionPointRepository.list(ctx.office.id, (await today()).date),
+  ]);
+  const deptById = new Map(deptList.map((d) => [d.id, d]));
+  if (![...input.departmentIds, ...input.agenda.map((a) => a.dept)].every((d) => deptById.has(d))) {
+    throw new ForbiddenError("A department outside this office was selected.");
+  }
+  const departmentIds = [...new Set([...input.departmentIds, ...input.agenda.map((a) => a.dept)])];
+  const existingKeys = new Set(existingAps.map((a) => `${a.dept}:${a.title.trim().toLowerCase()}`));
+  return transaction(async (db) => {
+    const meeting = (await meetingRepository.list(ctx.office.id, db)).find((m) => m.no === no);
+    await meetingRepository.replaceAgenda(ctx.office.id, no, departmentIds, input.agenda, db);
+    for (const a of input.agenda) {
+      if (a.source === "Auto") continue;
+      const key = `${a.dept}:${a.title.trim().toLowerCase()}`;
+      if (existingKeys.has(key)) continue;
+      existingKeys.add(key);
+      const d = deptById.get(a.dept);
+      await actionPointRepository.create(
+        {
+          office: ctx.office.id,
+          code: ctx.office.code,
+          dept: a.dept,
+          title: a.title,
+          officer: d?.nodal || d?.hod || "Nodal Officer",
+          designation: d?.hod || "Department Officer",
+          deadline: meeting ? meeting.date.split("-").reverse().join("-") : now.split("-").reverse().join("-"),
+          priority: "Normal",
+          meetingNo: no,
+          meetingDate: meeting?.date ?? now,
+          today: now,
+          instruction: a.title,
+        },
+        db,
+      );
+    }
+    await auditRepository.add(ctx.office.id, { at, who: ctx.who, what: "Agenda changed and republished", target: `Meeting #${no}`, before: meeting?.status ?? "Scheduled", after: "Agenda Published" }, db);
+    return { no };
+  });
 }
 
 /** Moves a scheduled/published meeting to another date/time and notifies invited departments. */

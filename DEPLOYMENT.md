@@ -213,14 +213,18 @@ server {
 }
 ```
 
-Enable the site, test Nginx, and issue an SSL certificate with Certbot:
+Enable the site, remove the default Nginx welcome site, test Nginx, and (if using a domain) issue an SSL certificate with Certbot:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/tl-portal /etc/nginx/sites-enabled/
+sudo ln -sf /etc/nginx/sites-available/tl-portal /etc/nginx/sites-enabled/tl-portal
+sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx
+# Optional (when using a public domain name):
 sudo certbot --nginx -d tl.example.gov.in
 ```
+
+> **LAN / IP deployments:** Use `server_name _;` (always ending with a semicolon `;`) when serving by IP without a domain name.
 
 Allow HTTP/HTTPS in UFW firewall if enabled:
 
@@ -256,12 +260,16 @@ sudo -u www-data npm run db:restore -- backups/<backup-file>.sql.gz
 
 ### Updating the Application
 
+Run `git pull`, `npm ci`, `db:migrate`, and `build` with `sudo` (because `www-data` has no writable home directory for npm's cache), then restore `www-data` ownership before restarting the service:
+
 ```bash
 cd /opt/tl-portal
-sudo -u www-data git pull origin main
-sudo -u www-data npm ci
-sudo -u www-data npm run db:migrate
-sudo -u www-data npm run build
+sudo git config --global --add safe.directory /opt/tl-portal
+sudo git pull origin main
+sudo npm ci
+sudo npm run db:migrate
+sudo npm run build
+sudo chown -R www-data:www-data /opt/tl-portal
 sudo systemctl restart tl-portal
 ```
 
@@ -271,10 +279,11 @@ sudo systemctl restart tl-portal
 
 If the portal fails to start or Nginx shows the default welcome page, check these common issues:
 
-1. **`sh: 1: next: not found` (`status=127` in `journalctl -u tl-portal`)**
-   - `node_modules/.bin/next` is missing or incomplete. Reinstall dependencies, rebuild, and restore `www-data` ownership:
+1. **`sh: 1: next: not found` (`status=127` in `journalctl -u tl-portal`) or `dubious ownership` in Git**
+   - Running `sudo -u www-data npm ci` fails because `www-data` has no writable home directory (`/var/www`), leaving `node_modules/.bin/next` missing. Always run `npm ci` and `npm run build` with `sudo` and then restore `www-data` ownership:
      ```bash
      cd /opt/tl-portal
+     sudo git config --global --add safe.directory /opt/tl-portal
      sudo npm ci
      sudo npm run build
      sudo chown -R www-data:www-data /opt/tl-portal

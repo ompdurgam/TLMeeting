@@ -173,6 +173,9 @@ export async function loadPortal({ role, office: setup, who, designation, dept, 
     last,
     officers,
     agenda: agendas[nextNo] ?? [],
+    agendas: dept
+      ? Object.fromEntries(Object.entries(agendas).map(([k, list]) => [k, list.filter((a) => a.dept === dept)]))
+      : agendas,
     agendaTotal: demoMode() && isState ? agendaTotal : (agendas[nextNo]?.length ?? 0),
     departmentItems,
     drafts,

@@ -125,6 +125,7 @@ export type PortalData = {
   last: Meeting;
   officers: number;
   agenda: AgendaItem[];
+  agendas: Record<number, AgendaItem[]>;
   agendaTotal: number;
   departmentItems: DepartmentItem[];
   drafts: Record<string, { status: ActionStatus; remark: string }>;
