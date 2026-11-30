@@ -32,6 +32,8 @@ export type SpokenLine = { t: string; who: string; des: string; text: string; ag
 export type Decision = { text: string; dept: string; ts: string };
 export type DraftParagraph = { id: string; section: string; text: string; /** Reviewed Hindi; taken from the glossary when empty */ alt: string; confidence: Confidence; state: "pending" | "accepted" | "rejected"; editing?: boolean };
 export type DraftRow = { id: string; action: string; dept: string; officer: string; deadline: string; priority: Priority; confidence: Confidence; ts: string; verified: boolean };
+/** A designation from master_designations, offered while typing */
+export type Designation = { name: string; nameHi: string; cadre: string };
 /** A day off on the Government of Chhattisgarh calendar. date is DD-MM-YYYY. */
 export type Holiday = { date: string; name: string; nameHi: string; category: "Govt" | "Local" | "Optional"; letterUrl: string | null };
 /** An AI-suggested action for the draft, with what was said that calls for it */

@@ -14,6 +14,7 @@ import Button from "@/components/ui/Button";
 import { Card, KpiCard, KpiRow, Person } from "@/components/ui/Card";
 import { DeptTag } from "@/components/ui/Chips";
 import { Input, SearchInput, Select } from "@/components/ui/Form";
+import DesignationInput from "@/components/ui/DesignationInput";
 import { Alert, Modal, Tabs } from "@/components/ui/Overlay";
 import { useToast } from "@/providers/ToastProvider";
 import t from "@/components/ui/Table.module.css";
@@ -21,29 +22,6 @@ import s from "@/features/admin/admin.module.css";
 import { api } from "@/lib/apiClient";
 import type { AdminData } from "@/types/portal";
 import { useChange } from "@/providers/PortalProvider";
-
-const DESIGNATIONS = [
-  "Chief Secretary",
-  "Additional Chief Secretary",
-  "Principal Secretary",
-  "Secretary",
-  "Special Secretary",
-  "Commissioner",
-  "District Collector",
-  "CEO, Zila Panchayat",
-  "Additional Collector",
-  "Director",
-  "Head of Department",
-  "Joint Secretary",
-  "Deputy Secretary",
-  "Under Secretary",
-  "Section Officer, TL Section",
-  "Nodal Officer",
-  "District Officer",
-  "CMIT Fellow",
-  "System Admin",
-  "Other",
-] as const;
 
 export default function UsersSection({ admin }: { admin: AdminData }) {
   const toast = useToast();
@@ -54,7 +32,6 @@ export default function UsersSection({ admin }: { admin: AdminData }) {
   const [invite, setInvite] = useState(false);
   const [ask, setAsk] = useState<PortalUser | null>(null);
   const [issued, setIssued] = useState<{ id: string; password: string } | null>(null);
-  const [customDesignation, setCustomDesignation] = useState(false);
   const blank = { parichay: "", name: "", designation: "", email: "", mobile: "", role: "chair" as Role, officeId: admin.places[0]?.id ?? "", dept: "" };
   const [form, setForm] = useState(blank);
   const place = admin.places.find((p) => p.id === form.officeId);
@@ -63,7 +40,6 @@ export default function UsersSection({ admin }: { admin: AdminData }) {
     const done = await run(() => api<{ password: string }>("POST", "/admin/users", { ...form, dept: form.role === "dept" ? form.dept : undefined }));
     if (!done) return;
     setInvite(false);
-    setCustomDesignation(false);
     setIssued({ id: form.parichay, password: done.data.password });
     setForm(blank);
   };
@@ -174,32 +150,7 @@ export default function UsersSection({ admin }: { admin: AdminData }) {
         <Input label="User ID" required maxLength={60} helper="Small letters, numbers and dots, for example akumar.rev" value={form.parichay} onChange={(e) => setForm({ ...form, parichay: e.target.value.toLowerCase().trim() })} />
         <div className="grid cols-2" style={{ gap: 16 }}>
           <Input label="Name" required maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <Select
-            label="Designation"
-            required
-            options={["", ...DESIGNATIONS]}
-            value={customDesignation ? "Other" : form.designation}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (v === "Other") {
-                setCustomDesignation(true);
-                setForm({ ...form, designation: "" });
-              } else {
-                setCustomDesignation(false);
-                setForm({ ...form, designation: v });
-              }
-            }}
-          />
-          {customDesignation && (
-            <Input
-              label="Custom designation"
-              required
-              maxLength={120}
-              value={form.designation}
-              onChange={(e) => setForm({ ...form, designation: e.target.value })}
-              placeholder="Enter designation"
-            />
-          )}
+          <DesignationInput required value={form.designation} onChange={(designation) => setForm({ ...form, designation })} />
           <Select label="Role" options={ROLES.map((r) => roleInfo[r].label)} value={roleInfo[form.role].label} onChange={(e) => setForm({ ...form, role: ROLES.find((r) => roleInfo[r].label === e.target.value) ?? "dept" })} />
           <Select
             label="Office"

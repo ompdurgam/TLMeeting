@@ -1,7 +1,7 @@
 "use client";
 
 import { usePortal } from "@/providers/PortalProvider";
-import { addDays, dayNumber, toDmy } from "@/lib/dates";
+import { addDays, dayNumber, to24Hour, toDmy } from "@/lib/dates";
 import Link from "@/components/ui/AppLink";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, List, Plus, RotateCcw, Star, Video } from "@/components/icons";
@@ -33,19 +33,23 @@ function FilterPill({
   value,
   options,
   onChange,
+  width,
 }: {
   label: string;
   value: string;
   options: string[];
   onChange: (v: string) => void;
+  /** A select is as wide as its longest option; a fixed width keeps the filters on one line */
+  width: string;
 }) {
   const active = value !== options[0];
   return (
     <select
       aria-label={label}
+      title={`${label}: ${value}`}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`h-9 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer focus:outline-none ${
+      className={`h-9 shrink-0 truncate rounded-lg border pl-2.5 pr-1 text-xs font-medium transition-colors cursor-pointer focus:outline-none ${width} ${
         active
           ? "border-primary-600 bg-primary-50 text-primary-700"
           : "border-bd-strong bg-surface text-t1 hover:bg-subtle"
@@ -134,12 +138,13 @@ export default function MeetingsView({ role }: { role: Role }) {
           onChange={setView}
         />
 
-        <div className="flex flex-wrap items-center gap-2 flex-1 justify-end">
-          <div className="min-w-56 flex-1 max-w-xs">
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-2 lg:flex-nowrap">
+          <div className="min-w-40 flex-1 basis-full sm:basis-auto lg:max-w-64">
             <SearchInput placeholder="Search meetings" value={q} onChange={setQ} />
           </div>
           <FilterPill
             label="Status"
+            width="w-32"
             value={status}
             onChange={setStatus}
             options={[
@@ -153,18 +158,21 @@ export default function MeetingsView({ role }: { role: Role }) {
           />
           <FilterPill
             label="Chair"
+            width="w-28"
             value={chair}
             onChange={setChair}
             options={["All chairs", ...Array.from(new Set(base.map((m) => m.chair)))]}
           />
           <FilterPill
             label="Date"
+            width="w-28"
             value={range}
             onChange={setRange}
             options={["All dates", "This month", "Upcoming"]}
           />
           <FilterPill
             label="Meeting type"
+            width="w-28"
             value={kind}
             onChange={setKind}
             options={["All types", "TL review", "Sector review"]}
@@ -316,13 +324,14 @@ function MeetingChip({ m, compact = false }: { m: Meeting; compact?: boolean }) 
       href={hrefFor(m)}
       title={`#${m.no} ${m.title} · ${m.time} · ${m.status}`}
       onClick={(e) => e.stopPropagation()}
-      className={`flex min-w-0 items-center gap-1.5 rounded-md bg-subtle px-1.5 py-1 hover:bg-primary-50 transition-colors ${compact ? "text-[10px]" : "text-xs"}`}
+      className={`flex min-w-0 flex-col rounded-md border-l-[3px] bg-subtle px-1.5 py-1 leading-tight hover:bg-primary-50 transition-colors ${compact ? "text-[10px]" : "text-xs"}`}
+      style={{ borderLeftColor: statusColor[m.status] ?? "var(--primary-600)" }}
     >
-      <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: statusColor[m.status] ?? "var(--primary-600)" }} aria-hidden />
-      <span className="shrink-0 font-semibold tabular-nums text-t2">{m.time.replace(/:00 /, " ")}</span>
-      <span className="truncate font-medium text-t1">
+      {/* Title first so a narrow day still shows which meeting it is; the time goes underneath */}
+      <span className="truncate font-semibold text-t1">
         #{m.no} {m.title}
       </span>
+      <span className="truncate tabular-nums text-t2">{m.time}</span>
     </Link>
   );
 }
@@ -360,6 +369,11 @@ function CalendarView({ meetings }: { meetings: Meeting[] }) {
   const inView = holidays.filter((h) => (mode === "month" ? h.date.slice(3) === first.slice(3) : week.includes(h.date)));
   const meetingsInView = meetings.filter((m) => (mode === "month" ? m.date.slice(3) === first.slice(3) : week.includes(m.date)));
   const limit = mode === "month" ? 2 : 99;
+  // From today on, soonest first, whatever month is in view
+  const upcoming = meetings
+    .filter((m) => dayNumber(m.date) >= dayNumber(today.date) && m.status !== "Proceedings Issued")
+    .sort((a, b) => dayNumber(a.date) - dayNumber(b.date) || to24Hour(a.time).localeCompare(to24Hour(b.time)))
+    .slice(0, 5);
   const go = (n: number) => {
     setOffset(n);
     setPicked(null);
@@ -511,11 +525,6 @@ function CalendarView({ meetings }: { meetings: Meeting[] }) {
             <span className="inline-flex items-center gap-1 font-semibold text-t1">
               <Star size={14} className="text-st-due" aria-hidden /> Meeting scheduled
             </span>
-            {Object.entries(statusColor).map(([k, c]) => (
-              <span key={k} className="inline-flex items-center gap-1.5">
-                <i className="h-2 w-2 rounded-full" style={{ background: c }} aria-hidden /> {k}
-              </span>
-            ))}
             {(Object.keys(holidayStyle) as Holiday["category"][]).map((k) => (
               <span key={k} className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 ${holidayPill[k]}`}>
                 <i className="h-1.5 w-1.5 rounded-full" style={{ background: holidayStyle[k].color }} aria-hidden /> {holidayStyle[k].label}
@@ -557,6 +566,39 @@ function CalendarView({ meetings }: { meetings: Meeting[] }) {
                   </Link>
                 ))}
               </div>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-t3">Upcoming meetings</p>
+            {upcoming.length === 0 ? (
+              <p className="text-xs text-t2">No meetings scheduled from today.</p>
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {upcoming.map((m) => (
+                  <li key={m.id}>
+                    <Link href={hrefFor(m)} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface transition-colors">
+                      <span className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-lg bg-primary-50 leading-none text-primary-700">
+                        <span className="text-sm font-bold tabular-nums">{Number(m.date.slice(0, 2))}</span>
+                        <span className="text-[9px] font-semibold uppercase">
+                          {new Date(Date.UTC(2000, Number(m.date.slice(3, 5)) - 1, 1)).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}
+                        </span>
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-xs font-semibold text-t1">
+                          #{m.no} {m.title}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] text-t2">
+                          <Star size={12} className="shrink-0 text-st-due" aria-hidden />
+                          <span className="truncate">
+                            {m.date === today.date ? "Today" : WEEKDAYS[(dayNumber(m.date) + 4) % 7]} · {m.time}
+                          </span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
 

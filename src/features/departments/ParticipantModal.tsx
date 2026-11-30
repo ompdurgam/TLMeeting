@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { KeyRound, Search } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import { Input } from "@/components/ui/Form";
+import DesignationInput from "@/components/ui/DesignationInput";
 import { Alert, Modal } from "@/components/ui/Overlay";
 import { api } from "@/lib/apiClient";
 import { useChange } from "@/providers/PortalProvider";
@@ -191,13 +192,12 @@ export default function ParticipantModal({
             onChange={(e) => setForm({ ...form, short: e.target.value })}
             placeholder="e.g. Land Records"
           />
-          <Input
+          <DesignationInput
             label="Assigned designation / HoD"
             required
-            maxLength={120}
             value={form.hod}
-            onChange={(e) => setForm({ ...form, hod: e.target.value })}
-            placeholder="e.g. Director / EE PWD"
+            onChange={(hod) => setForm({ ...form, hod })}
+            placeholder="Type, e.g. Director, Executive Engineer"
           />
         </div>
         <Input

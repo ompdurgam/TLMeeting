@@ -49,3 +49,4 @@ next-env.d.ts
 /.uploads/
 /backups/
 /uat-accounts.txt
+/office-accounts-*.txt

@@ -1,0 +1,1137 @@
+{
+  "title": "Government of Chhattisgarh: designations by cadre, lowest to highest",
+  "note": "Compiled from the known structure of the state services, not from an official designation master (eKosh e-Payroll keeps that, behind DDO login). Check against the department's recruitment rules before relying on it. Within each cadre, designations are listed from lowest to highest.",
+  "asOf": "2026-11-30",
+  "cadres": [
+    {
+      "cadre": "Common office staff (all departments)",
+      "designations": [
+        {
+          "en": "Peon / Office Attendant",
+          "hi": "भृत्य"
+        },
+        {
+          "en": "Chowkidar",
+          "hi": "चौकीदार"
+        },
+        {
+          "en": "Sweeper",
+          "hi": "स्वच्छक"
+        },
+        {
+          "en": "Daftari",
+          "hi": "दफ्तरी"
+        },
+        {
+          "en": "Driver",
+          "hi": "वाहन चालक"
+        },
+        {
+          "en": "Assistant Grade-3 (Clerk)",
+          "hi": "सहायक ग्रेड-3"
+        },
+        {
+          "en": "Data Entry Operator",
+          "hi": "डाटा एंट्री ऑपरेटर"
+        },
+        {
+          "en": "Steno-typist",
+          "hi": "स्टेनो टाइपिस्ट"
+        },
+        {
+          "en": "Assistant Grade-2",
+          "hi": "सहायक ग्रेड-2"
+        },
+        {
+          "en": "Stenographer Grade-3",
+          "hi": "शीघ्रलेखक ग्रेड-3"
+        },
+        {
+          "en": "Assistant Grade-1",
+          "hi": "सहायक ग्रेड-1"
+        },
+        {
+          "en": "Stenographer Grade-2",
+          "hi": "शीघ्रलेखक ग्रेड-2"
+        },
+        {
+          "en": "Assistant Programmer",
+          "hi": "सहायक प्रोग्रामर"
+        },
+        {
+          "en": "Office Superintendent / Head Clerk",
+          "hi": "कार्यालय अधीक्षक / मुख्य लिपिक"
+        },
+        {
+          "en": "Stenographer Grade-1 / Personal Assistant",
+          "hi": "शीघ्रलेखक ग्रेड-1 / निज सहायक"
+        },
+        {
+          "en": "Administrative Officer",
+          "hi": "प्रशासनिक अधिकारी"
+        },
+        {
+          "en": "Programmer",
+          "hi": "प्रोग्रामर"
+        }
+      ]
+    },
+    {
+      "cadre": "Mantralaya (State Secretariat)",
+      "designations": [
+        {
+          "en": "Assistant Grade-3",
+          "hi": "सहायक ग्रेड-3"
+        },
+        {
+          "en": "Assistant Grade-2",
+          "hi": "सहायक ग्रेड-2"
+        },
+        {
+          "en": "Assistant Grade-1 / Assistant",
+          "hi": "सहायक ग्रेड-1 / सहायक"
+        },
+        {
+          "en": "Section Officer",
+          "hi": "अनुभाग अधिकारी"
+        },
+        {
+          "en": "Under Secretary",
+          "hi": "अवर सचिव"
+        },
+        {
+          "en": "Deputy Secretary",
+          "hi": "उप सचिव"
+        },
+        {
+          "en": "Joint Secretary",
+          "hi": "संयुक्त सचिव"
+        },
+        {
+          "en": "Additional Secretary",
+          "hi": "अपर सचिव"
+        },
+        {
+          "en": "Special Secretary",
+          "hi": "विशेष सचिव"
+        },
+        {
+          "en": "Secretary",
+          "hi": "सचिव"
+        },
+        {
+          "en": "Principal Secretary",
+          "hi": "प्रमुख सचिव"
+        },
+        {
+          "en": "Additional Chief Secretary",
+          "hi": "अपर मुख्य सचिव"
+        },
+        {
+          "en": "Chief Secretary",
+          "hi": "मुख्य सचिव"
+        }
+      ]
+    },
+    {
+      "cadre": "Directorate / Head of Department office",
+      "designations": [
+        {
+          "en": "Assistant Director",
+          "hi": "सहायक संचालक"
+        },
+        {
+          "en": "Deputy Director",
+          "hi": "उप संचालक"
+        },
+        {
+          "en": "Joint Director",
+          "hi": "संयुक्त संचालक"
+        },
+        {
+          "en": "Additional Director",
+          "hi": "अपर संचालक"
+        },
+        {
+          "en": "Director",
+          "hi": "संचालक"
+        },
+        {
+          "en": "Commissioner",
+          "hi": "आयुक्त"
+        }
+      ]
+    },
+    {
+      "cadre": "Revenue and district administration",
+      "designations": [
+        {
+          "en": "Kotwar",
+          "hi": "कोटवार"
+        },
+        {
+          "en": "Patwari",
+          "hi": "पटवारी"
+        },
+        {
+          "en": "Revenue Inspector",
+          "hi": "राजस्व निरीक्षक"
+        },
+        {
+          "en": "Naib Tahsildar",
+          "hi": "नायब तहसीलदार"
+        },
+        {
+          "en": "Tahsildar",
+          "hi": "तहसीलदार"
+        },
+        {
+          "en": "Deputy Collector",
+          "hi": "डिप्टी कलेक्टर"
+        },
+        {
+          "en": "Sub-Divisional Officer (Revenue) / SDM",
+          "hi": "अनुविभागीय अधिकारी (राजस्व)"
+        },
+        {
+          "en": "Additional Collector",
+          "hi": "अपर कलेक्टर"
+        },
+        {
+          "en": "Collector and District Magistrate",
+          "hi": "कलेक्टर एवं जिला दंडाधिकारी"
+        },
+        {
+          "en": "Additional Commissioner (Revenue)",
+          "hi": "अपर आयुक्त"
+        },
+        {
+          "en": "Divisional Commissioner",
+          "hi": "संभागायुक्त"
+        }
+      ]
+    },
+    {
+      "cadre": "Panchayat and Rural Development",
+      "designations": [
+        {
+          "en": "Gram Rozgar Sahayak",
+          "hi": "ग्राम रोजगार सहायक"
+        },
+        {
+          "en": "Panchayat Secretary",
+          "hi": "पंचायत सचिव"
+        },
+        {
+          "en": "Panchayat Inspector",
+          "hi": "पंचायत निरीक्षक"
+        },
+        {
+          "en": "Rural Development Extension Officer",
+          "hi": "ग्रामीण विकास विस्तार अधिकारी"
+        },
+        {
+          "en": "Sub-Engineer (RES)",
+          "hi": "उप अभियंता (ग्रामीण यांत्रिकी सेवा)"
+        },
+        {
+          "en": "Programme Officer (MGNREGA)",
+          "hi": "कार्यक्रम अधिकारी (मनरेगा)"
+        },
+        {
+          "en": "Assistant Project Officer",
+          "hi": "सहायक परियोजना अधिकारी"
+        },
+        {
+          "en": "CEO, Janpad Panchayat",
+          "hi": "मुख्य कार्यपालन अधिकारी, जनपद पंचायत"
+        },
+        {
+          "en": "Project Director / Project Officer (DRDA)",
+          "hi": "परियोजना संचालक / परियोजना अधिकारी"
+        },
+        {
+          "en": "Additional CEO, Zila Panchayat",
+          "hi": "अपर मुख्य कार्यपालन अधिकारी, जिला पंचायत"
+        },
+        {
+          "en": "CEO, Zila Panchayat",
+          "hi": "मुख्य कार्यपालन अधिकारी, जिला पंचायत"
+        }
+      ]
+    },
+    {
+      "cadre": "Urban Administration",
+      "designations": [
+        {
+          "en": "Revenue Sub-Inspector",
+          "hi": "राजस्व उप निरीक्षक"
+        },
+        {
+          "en": "Sub-Engineer",
+          "hi": "उप अभियंता"
+        },
+        {
+          "en": "Revenue Officer",
+          "hi": "राजस्व अधिकारी"
+        },
+        {
+          "en": "Chief Municipal Officer (Nagar Panchayat)",
+          "hi": "मुख्य नगरपालिका अधिकारी (नगर पंचायत)"
+        },
+        {
+          "en": "Chief Municipal Officer (Nagar Palika)",
+          "hi": "मुख्य नगरपालिका अधिकारी (नगर पालिका)"
+        },
+        {
+          "en": "Deputy Commissioner, Municipal Corporation",
+          "hi": "उपायुक्त, नगर निगम"
+        },
+        {
+          "en": "Additional Commissioner, Municipal Corporation",
+          "hi": "अपर आयुक्त, नगर निगम"
+        },
+        {
+          "en": "Commissioner, Municipal Corporation",
+          "hi": "आयुक्त, नगर निगम"
+        }
+      ]
+    },
+    {
+      "cadre": "Police (Home)",
+      "designations": [
+        {
+          "en": "Constable",
+          "hi": "आरक्षक"
+        },
+        {
+          "en": "Head Constable",
+          "hi": "प्रधान आरक्षक"
+        },
+        {
+          "en": "Assistant Sub-Inspector",
+          "hi": "सहायक उप निरीक्षक"
+        },
+        {
+          "en": "Sub-Inspector",
+          "hi": "उप निरीक्षक"
+        },
+        {
+          "en": "Inspector",
+          "hi": "निरीक्षक"
+        },
+        {
+          "en": "Deputy Superintendent of Police",
+          "hi": "उप पुलिस अधीक्षक"
+        },
+        {
+          "en": "Additional Superintendent of Police",
+          "hi": "अतिरिक्त पुलिस अधीक्षक"
+        },
+        {
+          "en": "Superintendent of Police",
+          "hi": "पुलिस अधीक्षक"
+        },
+        {
+          "en": "Deputy Inspector General",
+          "hi": "उप पुलिस महानिरीक्षक"
+        },
+        {
+          "en": "Inspector General",
+          "hi": "पुलिस महानिरीक्षक"
+        },
+        {
+          "en": "Additional Director General",
+          "hi": "अतिरिक्त पुलिस महानिदेशक"
+        },
+        {
+          "en": "Director General of Police",
+          "hi": "पुलिस महानिदेशक"
+        }
+      ]
+    },
+    {
+      "cadre": "Jail",
+      "designations": [
+        {
+          "en": "Jail Warder (Prahari)",
+          "hi": "जेल प्रहरी"
+        },
+        {
+          "en": "Head Warder",
+          "hi": "मुख्य प्रहरी"
+        },
+        {
+          "en": "Assistant Jailer",
+          "hi": "सहायक जेल अधीक्षक"
+        },
+        {
+          "en": "Jailer / Deputy Jail Superintendent",
+          "hi": "उप जेल अधीक्षक"
+        },
+        {
+          "en": "Jail Superintendent",
+          "hi": "जेल अधीक्षक"
+        },
+        {
+          "en": "Deputy Inspector General (Jail)",
+          "hi": "उप महानिरीक्षक (जेल)"
+        },
+        {
+          "en": "Director General (Jail and Correctional Services)",
+          "hi": "महानिदेशक (जेल एवं सुधारात्मक सेवाएं)"
+        }
+      ]
+    },
+    {
+      "cadre": "School Education",
+      "designations": [
+        {
+          "en": "Assistant Teacher",
+          "hi": "सहायक शिक्षक"
+        },
+        {
+          "en": "Teacher",
+          "hi": "शिक्षक"
+        },
+        {
+          "en": "Head Master (Primary)",
+          "hi": "प्रधान पाठक (प्राथमिक)"
+        },
+        {
+          "en": "Head Master (Middle)",
+          "hi": "प्रधान पाठक (पूर्व माध्यमिक)"
+        },
+        {
+          "en": "Lecturer",
+          "hi": "व्याख्याता"
+        },
+        {
+          "en": "Cluster Academic Coordinator",
+          "hi": "संकुल शैक्षिक समन्वयक"
+        },
+        {
+          "en": "Block Resource Centre Coordinator",
+          "hi": "विकासखंड स्रोत समन्वयक"
+        },
+        {
+          "en": "Principal (High / Higher Secondary School)",
+          "hi": "प्राचार्य"
+        },
+        {
+          "en": "Block Education Officer",
+          "hi": "विकासखंड शिक्षा अधिकारी"
+        },
+        {
+          "en": "Assistant District Education Officer",
+          "hi": "सहायक जिला शिक्षा अधिकारी"
+        },
+        {
+          "en": "District Education Officer",
+          "hi": "जिला शिक्षा अधिकारी"
+        },
+        {
+          "en": "Joint Director (Education Division)",
+          "hi": "संयुक्त संचालक, शिक्षा संभाग"
+        },
+        {
+          "en": "Director, Public Instruction",
+          "hi": "संचालक, लोक शिक्षण"
+        }
+      ]
+    },
+    {
+      "cadre": "Higher Education",
+      "designations": [
+        {
+          "en": "Librarian / Sports Officer",
+          "hi": "ग्रंथपाल / क्रीड़ा अधिकारी"
+        },
+        {
+          "en": "Assistant Professor",
+          "hi": "सहायक प्राध्यापक"
+        },
+        {
+          "en": "Professor",
+          "hi": "प्राध्यापक"
+        },
+        {
+          "en": "Principal (College)",
+          "hi": "प्राचार्य (महाविद्यालय)"
+        },
+        {
+          "en": "Additional Director (Region)",
+          "hi": "अपर संचालक (क्षेत्रीय)"
+        },
+        {
+          "en": "Commissioner, Higher Education",
+          "hi": "आयुक्त, उच्च शिक्षा"
+        }
+      ]
+    },
+    {
+      "cadre": "Health and Family Welfare",
+      "designations": [
+        {
+          "en": "Mitanin",
+          "hi": "मितानिन"
+        },
+        {
+          "en": "Rural Health Organiser (Female) / ANM",
+          "hi": "ग्रामीण स्वास्थ्य संयोजिका"
+        },
+        {
+          "en": "Rural Health Organiser (Male)",
+          "hi": "ग्रामीण स्वास्थ्य संयोजक"
+        },
+        {
+          "en": "Staff Nurse",
+          "hi": "स्टाफ नर्स"
+        },
+        {
+          "en": "Pharmacist",
+          "hi": "फार्मासिस्ट"
+        },
+        {
+          "en": "Lab Technician",
+          "hi": "प्रयोगशाला तकनीशियन"
+        },
+        {
+          "en": "Sector Supervisor",
+          "hi": "सेक्टर पर्यवेक्षक"
+        },
+        {
+          "en": "Medical Officer",
+          "hi": "चिकित्सा अधिकारी"
+        },
+        {
+          "en": "Specialist / Assistant Surgeon",
+          "hi": "विशेषज्ञ / सहायक शल्य चिकित्सक"
+        },
+        {
+          "en": "Block Medical Officer",
+          "hi": "खंड चिकित्सा अधिकारी"
+        },
+        {
+          "en": "Civil Surgeon cum Hospital Superintendent",
+          "hi": "सिविल सर्जन सह अस्पताल अधीक्षक"
+        },
+        {
+          "en": "Chief Medical and Health Officer",
+          "hi": "मुख्य चिकित्सा एवं स्वास्थ्य अधिकारी"
+        },
+        {
+          "en": "Regional Joint Director (Health)",
+          "hi": "क्षेत्रीय संयुक्त संचालक (स्वास्थ्य)"
+        },
+        {
+          "en": "Director, Health Services",
+          "hi": "संचालक, स्वास्थ्य सेवाएं"
+        }
+      ]
+    },
+    {
+      "cadre": "Medical Education",
+      "designations": [
+        {
+          "en": "Demonstrator / Tutor",
+          "hi": "प्रदर्शक"
+        },
+        {
+          "en": "Assistant Professor",
+          "hi": "सहायक प्राध्यापक"
+        },
+        {
+          "en": "Associate Professor",
+          "hi": "सह प्राध्यापक"
+        },
+        {
+          "en": "Professor",
+          "hi": "प्राध्यापक"
+        },
+        {
+          "en": "Medical Superintendent",
+          "hi": "चिकित्सा अधीक्षक"
+        },
+        {
+          "en": "Dean, Medical College",
+          "hi": "अधिष्ठाता, चिकित्सा महाविद्यालय"
+        },
+        {
+          "en": "Director / Commissioner, Medical Education",
+          "hi": "संचालक / आयुक्त, चिकित्सा शिक्षा"
+        }
+      ]
+    },
+    {
+      "cadre": "Engineering (PWD, Water Resources, PHE, RES)",
+      "designations": [
+        {
+          "en": "Timekeeper / Work Charged staff",
+          "hi": "टाइमकीपर / कार्यभारित कर्मचारी"
+        },
+        {
+          "en": "Draftsman",
+          "hi": "मानचित्रकार"
+        },
+        {
+          "en": "Sub-Engineer",
+          "hi": "उप अभियंता"
+        },
+        {
+          "en": "Assistant Engineer",
+          "hi": "सहायक अभियंता"
+        },
+        {
+          "en": "Sub-Divisional Officer",
+          "hi": "अनुविभागीय अधिकारी"
+        },
+        {
+          "en": "Executive Engineer",
+          "hi": "कार्यपालन अभियंता"
+        },
+        {
+          "en": "Superintending Engineer",
+          "hi": "अधीक्षण अभियंता"
+        },
+        {
+          "en": "Chief Engineer",
+          "hi": "मुख्य अभियंता"
+        },
+        {
+          "en": "Engineer-in-Chief",
+          "hi": "प्रमुख अभियंता"
+        }
+      ]
+    },
+    {
+      "cadre": "Agriculture, Horticulture and allied",
+      "designations": [
+        {
+          "en": "Rural Agriculture Extension Officer",
+          "hi": "ग्रामीण कृषि विस्तार अधिकारी"
+        },
+        {
+          "en": "Rural Horticulture Extension Officer",
+          "hi": "ग्रामीण उद्यान विस्तार अधिकारी"
+        },
+        {
+          "en": "Agriculture Development Officer",
+          "hi": "कृषि विकास अधिकारी"
+        },
+        {
+          "en": "Senior Agriculture Development Officer",
+          "hi": "वरिष्ठ कृषि विकास अधिकारी"
+        },
+        {
+          "en": "Assistant Director, Agriculture / Horticulture",
+          "hi": "सहायक संचालक, कृषि / उद्यान"
+        },
+        {
+          "en": "Deputy Director, Agriculture (District)",
+          "hi": "उप संचालक, कृषि (जिला)"
+        },
+        {
+          "en": "Joint Director, Agriculture (Division)",
+          "hi": "संयुक्त संचालक, कृषि (संभाग)"
+        },
+        {
+          "en": "Director, Agriculture / Horticulture",
+          "hi": "संचालक, कृषि / उद्यानिकी"
+        }
+      ]
+    },
+    {
+      "cadre": "Veterinary / Animal Husbandry",
+      "designations": [
+        {
+          "en": "Veterinary Field Officer / Assistant",
+          "hi": "सहायक पशु चिकित्सा क्षेत्र अधिकारी"
+        },
+        {
+          "en": "Veterinary Assistant Surgeon",
+          "hi": "पशु चिकित्सा सहायक शल्यज्ञ"
+        },
+        {
+          "en": "Deputy Director, Veterinary Services (District)",
+          "hi": "उप संचालक, पशु चिकित्सा सेवाएं"
+        },
+        {
+          "en": "Joint Director (Division)",
+          "hi": "संयुक्त संचालक"
+        },
+        {
+          "en": "Director, Veterinary Services",
+          "hi": "संचालक, पशु चिकित्सा सेवाएं"
+        }
+      ]
+    },
+    {
+      "cadre": "Fisheries",
+      "designations": [
+        {
+          "en": "Fisheries Inspector",
+          "hi": "मत्स्य निरीक्षक"
+        },
+        {
+          "en": "Assistant Director, Fisheries",
+          "hi": "सहायक संचालक, मछली पालन"
+        },
+        {
+          "en": "Deputy Director, Fisheries",
+          "hi": "उप संचालक, मछली पालन"
+        },
+        {
+          "en": "Director, Fisheries",
+          "hi": "संचालक, मछली पालन"
+        }
+      ]
+    },
+    {
+      "cadre": "Forest",
+      "designations": [
+        {
+          "en": "Forest Guard",
+          "hi": "वनरक्षक"
+        },
+        {
+          "en": "Forester",
+          "hi": "वनपाल"
+        },
+        {
+          "en": "Deputy Ranger",
+          "hi": "उप वनक्षेत्रपाल"
+        },
+        {
+          "en": "Range Officer",
+          "hi": "वनक्षेत्रपाल"
+        },
+        {
+          "en": "Assistant Conservator of Forests / SDO",
+          "hi": "सहायक वन संरक्षक"
+        },
+        {
+          "en": "Divisional Forest Officer / Deputy Conservator",
+          "hi": "वनमंडलाधिकारी / उप वन संरक्षक"
+        },
+        {
+          "en": "Conservator of Forests",
+          "hi": "वन संरक्षक"
+        },
+        {
+          "en": "Chief Conservator of Forests",
+          "hi": "मुख्य वन संरक्षक"
+        },
+        {
+          "en": "Additional Principal Chief Conservator of Forests",
+          "hi": "अपर प्रधान मुख्य वन संरक्षक"
+        },
+        {
+          "en": "Principal Chief Conservator of Forests (Head of Forest Force)",
+          "hi": "प्रधान मुख्य वन संरक्षक (वन बल प्रमुख)"
+        }
+      ]
+    },
+    {
+      "cadre": "Women and Child Development",
+      "designations": [
+        {
+          "en": "Anganwadi Helper",
+          "hi": "आंगनबाड़ी सहायिका"
+        },
+        {
+          "en": "Anganwadi Worker",
+          "hi": "आंगनबाड़ी कार्यकर्ता"
+        },
+        {
+          "en": "Supervisor",
+          "hi": "पर्यवेक्षक"
+        },
+        {
+          "en": "Child Development Project Officer",
+          "hi": "परियोजना अधिकारी, एकीकृत बाल विकास"
+        },
+        {
+          "en": "District Programme Officer",
+          "hi": "जिला कार्यक्रम अधिकारी"
+        },
+        {
+          "en": "Joint Director (Division)",
+          "hi": "संयुक्त संचालक"
+        },
+        {
+          "en": "Director, Women and Child Development",
+          "hi": "संचालक, महिला एवं बाल विकास"
+        }
+      ]
+    },
+    {
+      "cadre": "Social Welfare / Tribal and SC Development",
+      "designations": [
+        {
+          "en": "Hostel Superintendent",
+          "hi": "छात्रावास अधीक्षक"
+        },
+        {
+          "en": "Mandal Coordinator",
+          "hi": "मंडल संयोजक"
+        },
+        {
+          "en": "Block Education / Welfare Officer",
+          "hi": "विकासखंड अधिकारी (कल्याण)"
+        },
+        {
+          "en": "Assistant Commissioner, Tribal Development",
+          "hi": "सहायक आयुक्त, आदिवासी विकास"
+        },
+        {
+          "en": "Deputy Director, Social Welfare (District)",
+          "hi": "उप संचालक, समाज कल्याण"
+        },
+        {
+          "en": "Deputy Commissioner, Tribal Development",
+          "hi": "उपायुक्त, आदिवासी विकास"
+        },
+        {
+          "en": "Commissioner, Tribal and SC Development",
+          "hi": "आयुक्त, आदिम जाति तथा अनुसूचित जाति विकास"
+        }
+      ]
+    },
+    {
+      "cadre": "Food and Civil Supplies",
+      "designations": [
+        {
+          "en": "Food Inspector",
+          "hi": "खाद्य निरीक्षक"
+        },
+        {
+          "en": "Assistant Food Officer",
+          "hi": "सहायक खाद्य अधिकारी"
+        },
+        {
+          "en": "Food Officer (District)",
+          "hi": "खाद्य अधिकारी"
+        },
+        {
+          "en": "Controller, Food",
+          "hi": "खाद्य नियंत्रक"
+        },
+        {
+          "en": "Director, Food",
+          "hi": "संचालक, खाद्य"
+        }
+      ]
+    },
+    {
+      "cadre": "Cooperation",
+      "designations": [
+        {
+          "en": "Cooperative Inspector",
+          "hi": "सहकारिता निरीक्षक"
+        },
+        {
+          "en": "Cooperative Extension Officer",
+          "hi": "सहकारिता विस्तार अधिकारी"
+        },
+        {
+          "en": "Assistant Registrar",
+          "hi": "सहायक पंजीयक"
+        },
+        {
+          "en": "Deputy Registrar",
+          "hi": "उप पंजीयक"
+        },
+        {
+          "en": "Joint Registrar",
+          "hi": "संयुक्त पंजीयक"
+        },
+        {
+          "en": "Registrar, Cooperative Societies",
+          "hi": "पंजीयक, सहकारी संस्थाएं"
+        }
+      ]
+    },
+    {
+      "cadre": "Labour",
+      "designations": [
+        {
+          "en": "Labour Inspector",
+          "hi": "श्रम निरीक्षक"
+        },
+        {
+          "en": "Labour Officer",
+          "hi": "श्रम पदाधिकारी"
+        },
+        {
+          "en": "Assistant Labour Commissioner",
+          "hi": "सहायक श्रमायुक्त"
+        },
+        {
+          "en": "Deputy Labour Commissioner",
+          "hi": "उप श्रमायुक्त"
+        },
+        {
+          "en": "Labour Commissioner",
+          "hi": "श्रमायुक्त"
+        }
+      ]
+    },
+    {
+      "cadre": "Commercial Tax (GST) and Excise",
+      "designations": [
+        {
+          "en": "Excise Constable",
+          "hi": "आबकारी आरक्षक"
+        },
+        {
+          "en": "Excise Sub-Inspector",
+          "hi": "आबकारी उप निरीक्षक"
+        },
+        {
+          "en": "Assistant District Excise Officer",
+          "hi": "सहायक जिला आबकारी अधिकारी"
+        },
+        {
+          "en": "District Excise Officer",
+          "hi": "जिला आबकारी अधिकारी"
+        },
+        {
+          "en": "Excise Commissioner",
+          "hi": "आबकारी आयुक्त"
+        },
+        {
+          "en": "State Tax Inspector",
+          "hi": "राज्य कर निरीक्षक"
+        },
+        {
+          "en": "State Tax Officer",
+          "hi": "राज्य कर अधिकारी"
+        },
+        {
+          "en": "Assistant Commissioner, State Tax",
+          "hi": "सहायक आयुक्त, राज्य कर"
+        },
+        {
+          "en": "Deputy Commissioner, State Tax",
+          "hi": "उपायुक्त, राज्य कर"
+        },
+        {
+          "en": "Joint / Additional Commissioner, State Tax",
+          "hi": "संयुक्त / अपर आयुक्त, राज्य कर"
+        },
+        {
+          "en": "Commissioner, State Tax",
+          "hi": "आयुक्त, राज्य कर"
+        }
+      ]
+    },
+    {
+      "cadre": "Registration and Stamps",
+      "designations": [
+        {
+          "en": "Sub-Registrar",
+          "hi": "उप पंजीयक"
+        },
+        {
+          "en": "District Registrar",
+          "hi": "जिला पंजीयक"
+        },
+        {
+          "en": "Deputy Inspector General, Registration",
+          "hi": "उप महानिरीक्षक, पंजीयन"
+        },
+        {
+          "en": "Inspector General, Registration and Superintendent of Stamps",
+          "hi": "महानिरीक्षक, पंजीयन एवं अधीक्षक मुद्रांक"
+        }
+      ]
+    },
+    {
+      "cadre": "Finance, Treasury and Accounts",
+      "designations": [
+        {
+          "en": "Accountant",
+          "hi": "लेखापाल"
+        },
+        {
+          "en": "Assistant Treasury Officer",
+          "hi": "सहायक कोषालय अधिकारी"
+        },
+        {
+          "en": "Assistant Accounts Officer (Subordinate Accounts Service)",
+          "hi": "सहायक लेखा अधिकारी (अधीनस्थ लेखा सेवा)"
+        },
+        {
+          "en": "Treasury Officer",
+          "hi": "कोषालय अधिकारी"
+        },
+        {
+          "en": "Accounts Officer / State Finance Service Officer",
+          "hi": "लेखा अधिकारी / राज्य वित्त सेवा अधिकारी"
+        },
+        {
+          "en": "Senior Treasury Officer / Joint Director, Treasury",
+          "hi": "वरिष्ठ कोषालय अधिकारी / संयुक्त संचालक, कोष"
+        },
+        {
+          "en": "Director, Treasury and Accounts",
+          "hi": "संचालक, कोष एवं लेखा"
+        }
+      ]
+    },
+    {
+      "cadre": "Planning, Statistics",
+      "designations": [
+        {
+          "en": "Statistical Investigator",
+          "hi": "सांख्यिकी अन्वेषक"
+        },
+        {
+          "en": "Assistant Research Officer",
+          "hi": "सहायक अनुसंधान अधिकारी"
+        },
+        {
+          "en": "District Planning and Statistics Officer",
+          "hi": "जिला योजना एवं सांख्यिकी अधिकारी"
+        },
+        {
+          "en": "Joint Director, Statistics",
+          "hi": "संयुक्त संचालक, सांख्यिकी"
+        },
+        {
+          "en": "Director, Economics and Statistics",
+          "hi": "संचालक, आर्थिक एवं सांख्यिकी"
+        }
+      ]
+    },
+    {
+      "cadre": "Commerce, Industry and Mineral Resources",
+      "designations": [
+        {
+          "en": "Industries Extension Officer",
+          "hi": "उद्योग विस्तार अधिकारी"
+        },
+        {
+          "en": "Assistant Manager, District Trade and Industry Centre",
+          "hi": "सहायक प्रबंधक, जिला व्यापार एवं उद्योग केंद्र"
+        },
+        {
+          "en": "General Manager, District Trade and Industry Centre",
+          "hi": "महाप्रबंधक, जिला व्यापार एवं उद्योग केंद्र"
+        },
+        {
+          "en": "Director, Industries",
+          "hi": "संचालक, उद्योग"
+        },
+        {
+          "en": "Mining Inspector",
+          "hi": "खनि निरीक्षक"
+        },
+        {
+          "en": "Mining Officer / Assistant Mining Officer",
+          "hi": "खनि अधिकारी / सहायक खनि अधिकारी"
+        },
+        {
+          "en": "Deputy Director, Mining",
+          "hi": "उप संचालक, खनिज"
+        },
+        {
+          "en": "Director, Geology and Mining",
+          "hi": "संचालक, भौमिकी एवं खनिकर्म"
+        }
+      ]
+    },
+    {
+      "cadre": "Transport",
+      "designations": [
+        {
+          "en": "Transport Constable",
+          "hi": "परिवहन आरक्षक"
+        },
+        {
+          "en": "Transport Sub-Inspector",
+          "hi": "परिवहन उप निरीक्षक"
+        },
+        {
+          "en": "Transport Inspector",
+          "hi": "परिवहन निरीक्षक"
+        },
+        {
+          "en": "District Transport Officer / RTO",
+          "hi": "जिला परिवहन अधिकारी / क्षेत्रीय परिवहन अधिकारी"
+        },
+        {
+          "en": "Additional Transport Commissioner",
+          "hi": "अपर परिवहन आयुक्त"
+        },
+        {
+          "en": "Transport Commissioner",
+          "hi": "परिवहन आयुक्त"
+        }
+      ]
+    },
+    {
+      "cadre": "Public Relations",
+      "designations": [
+        {
+          "en": "Assistant Public Relations Officer",
+          "hi": "सहायक जनसंपर्क अधिकारी"
+        },
+        {
+          "en": "Assistant Director, Public Relations",
+          "hi": "सहायक संचालक, जनसंपर्क"
+        },
+        {
+          "en": "Deputy Director, Public Relations",
+          "hi": "उप संचालक, जनसंपर्क"
+        },
+        {
+          "en": "Joint Director, Public Relations",
+          "hi": "संयुक्त संचालक, जनसंपर्क"
+        },
+        {
+          "en": "Commissioner, Public Relations",
+          "hi": "आयुक्त, जनसंपर्क"
+        }
+      ]
+    },
+    {
+      "cadre": "All-India and State services (senior officers)",
+      "designations": [
+        {
+          "en": "State Administrative Service (Deputy Collector)",
+          "hi": "राज्य प्रशासनिक सेवा (डिप्टी कलेक्टर)"
+        },
+        {
+          "en": "IAS Junior Scale (SDM / Assistant Collector)",
+          "hi": "भा.प्र.से. कनिष्ठ वेतनमान"
+        },
+        {
+          "en": "IAS Senior Time Scale (CEO ZP / Joint Secretary)",
+          "hi": "भा.प्र.से. वरिष्ठ समयमान"
+        },
+        {
+          "en": "IAS Junior Administrative Grade (Collector / Deputy Secretary)",
+          "hi": "भा.प्र.से. कनिष्ठ प्रशासनिक श्रेणी"
+        },
+        {
+          "en": "IAS Selection Grade (Special Secretary / Collector)",
+          "hi": "भा.प्र.से. प्रवर श्रेणी"
+        },
+        {
+          "en": "IAS Super Time Scale (Secretary / Commissioner)",
+          "hi": "भा.प्र.से. अधिसमय वेतनमान"
+        },
+        {
+          "en": "IAS Above Super Time Scale (Principal Secretary)",
+          "hi": "भा.प्र.से. अधिसमय से ऊपर"
+        },
+        {
+          "en": "IAS Apex Scale (Additional Chief Secretary / Chief Secretary)",
+          "hi": "भा.प्र.से. शीर्ष वेतनमान"
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { Building2 } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import { Card, Person } from "@/components/ui/Card";
 import { Input, Select } from "@/components/ui/Form";
+import DesignationInput from "@/components/ui/DesignationInput";
 import { Alert, Modal } from "@/components/ui/Overlay";
 import { useToast } from "@/providers/ToastProvider";
 import t from "@/components/ui/Table.module.css";
@@ -302,12 +303,11 @@ export default function OfficesSection({ admin }: { admin: AdminData }) {
                 onChange={(e) => setForm({ ...form, chairName: e.target.value })}
                 placeholder="Full name"
               />
-              <Input
+              <DesignationInput
                 label="Chair designation"
                 required
-                maxLength={120}
                 value={form.chairDesignation}
-                onChange={(e) => setForm({ ...form, chairDesignation: e.target.value })}
+                onChange={(chairDesignation) => setForm({ ...form, chairDesignation })}
               />
               <Input
                 label="Chair User ID"
@@ -346,12 +346,11 @@ export default function OfficesSection({ admin }: { admin: AdminData }) {
                 onChange={(e) => setForm({ ...form, sectionName: e.target.value })}
                 placeholder="Steno / Section Officer name"
               />
-              <Input
+              <DesignationInput
                 label="TL Manager designation"
                 required
-                maxLength={120}
                 value={form.sectionDesignation}
-                onChange={(e) => setForm({ ...form, sectionDesignation: e.target.value })}
+                onChange={(sectionDesignation) => setForm({ ...form, sectionDesignation })}
               />
               <Input
                 label="TL Manager User ID"

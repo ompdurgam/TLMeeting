@@ -23,11 +23,13 @@
     "db:reset": "node scripts/db/seed.mjs --reset",
     "db:seed-departments": "node scripts/db/seed-departments.mjs",
     "holidays:sync": "node scripts/db/sync-holidays.mjs",
+    "db:seed-designations": "node scripts/db/seed-designations.mjs",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "db:seed-admin": "node scripts/users.mjs seed-admin",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:colors": "node scripts/check-colors.mjs",
-    "test:uat": "node tests/uat/security.mjs && node tests/uat/lifecycle.mjs psharma.tl rmenon.cs akumar.rev gpillai.nic"
+    "test:uat": "node tests/uat/security.mjs && node tests/uat/lifecycle.mjs psharma.tl rmenon.cs akumar.rev gpillai.nic",
+    "users:office": "node scripts/users.mjs office-logins"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

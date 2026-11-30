@@ -1,6 +1,7 @@
 // Accounts from the command line.
 //   node scripts/users.mjs uat                     a temporary password for every sample account, written to uat-accounts.txt
 //   node scripts/users.mjs admin <id> <name>       the first administrator of a new installation
+//   node scripts/users.mjs office-logins <office id> [prefix]   a login for each participant of an office, to office-accounts-<prefix>.txt
 import { randomBytes, scryptSync } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { checkMark, connect, notProduction, run } from "./db/connection.mjs";
@@ -51,6 +52,44 @@ run(async () => {
     await db.query("INSERT INTO master_user_assignments (parichay, role, office_id) VALUES ('om.cmit', 'admin', ?)", [office.id]);
     await db.query("DELETE FROM tbl_sessions WHERE parichay = 'om.cmit'");
     console.log(`✓ Admin seeded: om.cmit\n  Temporary password: ${p}`);
-  } else throw new Error("Use: users.mjs uat | users.mjs seed-admin | users.mjs admin <id> <full name>");
+  } else if (command === "office-logins" && id) {
+    // A department login for every participant of the office that has none yet. Usernames are <prefix>.<participant>,
+    // e.g. prd.mgnrega; the prefix is the second argument, else the one the office's own accounts use, else its code.
+    const [[office]] = await db.query("SELECT id, code FROM master_offices WHERE id = ?", [id]);
+    if (!office) throw new Error(`There is no office "${id}".`);
+    const [[own]] = await db.query("SELECT parichay FROM master_user_assignments WHERE office_id = ? AND role IN ('section', 'chair') ORDER BY role = 'section' DESC LIMIT 1", [id]);
+    const prefix = (name[0] ?? own?.parichay.split(".")[0] ?? office.code).toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!/^[a-z][a-z0-9]{1,20}$/.test(prefix)) throw new Error("Give a prefix of small letters and numbers, e.g. prd");
+    const [depts] = await db.query(
+      "SELECT d.id, d.name, d.short_name AS short, d.hod, d.nodal_officer AS nodal, d.email, d.mobile FROM master_departments d WHERE d.office_id = ? AND NOT EXISTS (SELECT 1 FROM master_user_assignments a WHERE a.office_id = d.office_id AND a.dept_id = d.id AND a.role = 'dept') ORDER BY d.sort_order",
+      [id],
+    );
+    const [taken] = await db.query("SELECT parichay FROM master_portal_users");
+    const used = new Set(taken.map((t) => t.parichay));
+    const lines = [];
+    await db.beginTransaction();
+    try {
+      for (const d of depts) {
+        const part = (d.id.startsWith(id) ? d.id.slice(id.length) : d.short).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30) || "dept";
+        let user = `${prefix}.${part}`;
+        for (let n = 2; used.has(user); n++) user = `${prefix}.${part}${n}`;
+        used.add(user);
+        const p = password();
+        await db.query("INSERT INTO master_portal_users SET ?", [{ parichay: user, name: d.nodal || d.hod, designation: d.hod, role: "Department Officer", email: d.email, mobile: d.mobile, scope: null, dept_id: d.id, last_sign_in: "Never", active: true, password_hash: hash(p), must_change_password: true, sort_order: 1000 }]);
+        await db.query("INSERT INTO master_user_assignments (parichay, role, office_id, dept_id) VALUES (?)", [[user, "dept", id, d.id]]);
+        lines.push(`${user.padEnd(22)} ${p.padEnd(20)} ${d.hod}, ${d.name}`);
+      }
+      await db.commit();
+    } catch (e) {
+      await db.rollback();
+      throw e;
+    }
+    if (!lines.length) console.log("Every participant of this office already has a login.");
+    else {
+      const file = `office-accounts-${prefix}.txt`;
+      writeFileSync(file, `Department logins for ${id}. Temporary passwords: each must be changed at first sign-in. Delete this file when they have been handed out.\n\n${lines.join("\n")}\n`, { mode: 0o600 });
+      console.log(`✓ ${lines.length} logins. Usernames and passwords are in ${file} (not committed).`);
+    }
+  } else throw new Error("Use: users.mjs uat | users.mjs seed-admin | users.mjs admin <id> <full name> | users.mjs office-logins <office id> [prefix]");
   await db.end();
 });
