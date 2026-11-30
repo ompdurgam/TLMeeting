@@ -1,5 +1,6 @@
 import type { ComponentType, CSSProperties } from "react";
 import MAdd from "@mui/icons-material/AddRounded";
+import MStar from "@mui/icons-material/StarRounded";
 import MAddCircleOutline from "@mui/icons-material/AddCircleOutlineRounded";
 import MAddComment from "@mui/icons-material/AddCommentRounded";
 import MApartment from "@mui/icons-material/ApartmentRounded";
@@ -131,6 +132,7 @@ const make = (Icon: typeof MCheck): AppIcon =>
   };
 
 export const AlertTriangle = make(MWarningAmber);
+export const Star = make(MStar);
 export const Archive = make(MInventory2Outlined);
 export const ArrowDown = make(MArrowDownward);
 export const ArrowLeft = make(MArrowBack);

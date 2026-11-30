@@ -20,7 +20,7 @@ import type { AdminData } from "@/types/portal";
 
 export default function DepartmentsSection({ admin }: { admin: AdminData }) {
   const toast = useToast();
-  const { departments } = admin;
+  const { departments, departmentNames } = admin;
   const run = useChange();
   const [form, setForm] = useState<null | { id: string; name: string; nameHi: string; short: string; hod: string; nodal: string }>(null);
   const save = async () => {
@@ -101,7 +101,24 @@ export default function DepartmentsSection({ admin }: { admin: AdminData }) {
               ["hod", "Head of Department", 120],
               ["nodal", "Nodal officer", 120],
             ] as const
-          ).map(([key, label, max]) => <Input key={key} label={label} maxLength={max} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />)}
+          ).map(([key, label, max]) => (
+            <Input
+              key={key}
+              label={label}
+              maxLength={max}
+              value={form[key]}
+              onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+              {...(key === "name" ? { list: "department-names", helper: "Pick from the department list, or type a name" } : {})}
+            />
+          ))}
+        {/* Names this office does not have yet, plus the one being edited */}
+        <datalist id="department-names">
+          {departmentNames
+            .filter((n) => n === form?.name || !departments.some((d) => d.name === n))
+            .map((n) => (
+              <option key={n} value={n} />
+            ))}
+        </datalist>
       </Modal>
     </>
   );

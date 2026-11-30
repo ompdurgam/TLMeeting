@@ -40,6 +40,10 @@ export const departmentRepository = {
   async edit(id: string, d: Details, db: Db) {
     await execute("UPDATE master_departments SET name = ?, name_hi = ?, short_name = ?, hod = ?, nodal_officer = ?, email = ?, mobile = ? WHERE id = ?", [d.name, d.nameHi, d.short, d.hod, d.nodal, d.email || null, d.mobile || null, id], db);
   },
+  /** The government's list of department names, in S.No. order */
+  async names(): Promise<string[]> {
+    return (await select<{ name: string }>("SELECT name FROM master_department_names ORDER BY id")).map((r) => r.name);
+  },
   async list(office: string) {
     return (await select<Row>("SELECT * FROM master_departments WHERE office_id = ? ORDER BY sort_order", [office])).map(map);
   },

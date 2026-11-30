@@ -39,7 +39,7 @@ export const recordRepository = {
     );
     return rows.map((r) => ({ ...r, deadline: r.deadline ?? "", verified: !!r.verified }));
   },
-  async saveDraft(office: string, paras: Pick<DraftParagraph, "id" | "section" | "text" | "state">[], rows: Omit<DraftRow, "confidence" | "ts">[], db: Db) {
+  async saveDraft(office: string, paras: Pick<DraftParagraph, "id" | "section" | "text" | "state">[], rows: (Omit<DraftRow, "confidence" | "ts"> & Partial<Pick<DraftRow, "confidence" | "ts">>)[], db: Db) {
     // Saved as shown: what was removed goes, what was added by hand comes in
     await execute("DELETE FROM tbl_draft_paragraphs WHERE office_id = ? AND id NOT IN (?)", [office, ["", ...paras.map((p) => p.id)]], db);
     await execute("DELETE FROM tbl_draft_action_rows WHERE office_id = ? AND id NOT IN (?)", [office, ["", ...rows.map((r) => r.id)]], db);
@@ -49,7 +49,7 @@ export const recordRepository = {
       await execute("UPDATE tbl_draft_paragraphs SET content_hi = IF(content = ?, content_hi, ''), content = ?, state = ?, section = ? WHERE office_id = ? AND id = ?", [p.text, p.text, p.state, p.section, office, p.id], db);
     }
     for (const [i, r] of rows.entries()) {
-      await execute("INSERT IGNORE INTO tbl_draft_action_rows (office_id, id, action_text, dept_id, officer, deadline, priority, confidence, spoken_at, verified, sort_order) VALUES (?)", [[office, r.id, r.action, r.dept, r.officer, r.deadline || null, r.priority, "High", "00:00:00", r.verified, i]], db);
+      await execute("INSERT IGNORE INTO tbl_draft_action_rows (office_id, id, action_text, dept_id, officer, deadline, priority, confidence, spoken_at, verified, sort_order) VALUES (?)", [[office, r.id, r.action, r.dept, r.officer, r.deadline || null, r.priority, r.confidence ?? "High", r.ts ?? "00:00:00", r.verified, i]], db);
       await execute("UPDATE tbl_draft_action_rows SET action_text = ?, dept_id = ?, officer = ?, deadline = ?, priority = ?, verified = ? WHERE office_id = ? AND id = ?", [r.action, r.dept, r.officer, r.deadline || null, r.priority, r.verified, office, r.id], db);
     }
   },

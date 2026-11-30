@@ -32,6 +32,10 @@ export type SpokenLine = { t: string; who: string; des: string; text: string; ag
 export type Decision = { text: string; dept: string; ts: string };
 export type DraftParagraph = { id: string; section: string; text: string; /** Reviewed Hindi; taken from the glossary when empty */ alt: string; confidence: Confidence; state: "pending" | "accepted" | "rejected"; editing?: boolean };
 export type DraftRow = { id: string; action: string; dept: string; officer: string; deadline: string; priority: Priority; confidence: Confidence; ts: string; verified: boolean };
+/** A day off on the Government of Chhattisgarh calendar. date is DD-MM-YYYY. */
+export type Holiday = { date: string; name: string; nameHi: string; category: "Govt" | "Local" | "Optional"; letterUrl: string | null };
+/** An AI-suggested action for the draft, with what was said that calls for it */
+export type PlanSuggestion = Omit<DraftRow, "id" | "verified"> & { reason: string };
 export type Detection = { id: string; kind: "Decision" | "Action Point" | "Instruction"; text: string; dept?: string; officer?: string; deadline?: string; parsed?: string; confidence: Confidence; state: "pending" | "accepted" | "rejected"; atLine: number; agendaNo?: number; agendaTitle?: string };
 export type ExtensionRequest = { id: string; ap: string; title: string; dept: string; current: string; requested: string; days: number; reason: string; previous: number; state: "Pending" | "Approved" | "Rejected" };
 export type Snippet = { meeting: string; ts: string; speaker: string; text: string };
@@ -177,6 +181,8 @@ export type AdminData = {
   /** For giving an account its office and department */
   places: { id: string; designation: string; departments: { id: string; name: string }[] }[];
   departments: (Department & { nameHi: string })[];
+  /** master_department_names: offered when a department is added or renamed */
+  departmentNames: string[];
   templates: MessageTemplate[];
   limits: TimeLimit[];
   integrations: Integration[];

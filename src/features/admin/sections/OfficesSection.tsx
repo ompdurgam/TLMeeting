@@ -121,6 +121,8 @@ export default function OfficesSection({ admin }: { admin: AdminData }) {
   };
 
   const isDistrictLevel = form.level === "District" || form.level === "Zila Panchayat";
+  // Secretary and Directorate offices pick their department from master_department_names
+  const isDepartmentLevel = form.level === "Department" || form.level === "Department group";
 
   const submit = async () => {
     setBusy(true);
@@ -238,17 +240,39 @@ export default function OfficesSection({ admin }: { admin: AdminData }) {
                   }
                 }}
               />
+            ) : isDepartmentLevel ? (
+              <Select
+                label="Department"
+                required
+                options={["", ...admin.departmentNames, "Other"]}
+                value={customDistrict ? "Other" : form.jurisdiction}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setCustomDistrict(v === "Other");
+                  setForm({ ...form, jurisdiction: v === "Other" ? "" : v });
+                }}
+              />
             ) : (
               <Input
-                label={form.level === "State" ? "Jurisdiction" : "Department / Directorate name"}
+                label="Jurisdiction"
                 required
                 maxLength={160}
                 value={form.jurisdiction}
                 onChange={(e) => setForm({ ...form, jurisdiction: e.target.value })}
-                placeholder={form.level === "State" ? "e.g. Whole State" : "e.g. Revenue & DM, Health & FW"}
+                placeholder="e.g. Whole State"
               />
             )}
           </div>
+          {isDepartmentLevel && customDistrict && (
+            <Input
+              label={form.level === "Department group" ? "Directorate name" : "Department name"}
+              required
+              maxLength={160}
+              value={form.jurisdiction}
+              onChange={(e) => setForm({ ...form, jurisdiction: e.target.value })}
+              placeholder="Enter the name"
+            />
+          )}
           {isDistrictLevel && customDistrict && (
             <Input
               label="Custom district name"

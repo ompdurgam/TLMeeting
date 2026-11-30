@@ -21,6 +21,8 @@
     "db:migrate": "node scripts/db/migrate.mjs",
     "db:seed": "node scripts/db/seed.mjs",
     "db:reset": "node scripts/db/seed.mjs --reset",
+    "db:seed-departments": "node scripts/db/seed-departments.mjs",
+    "holidays:sync": "node scripts/db/sync-holidays.mjs",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "db:seed-admin": "node scripts/users.mjs seed-admin",
     "check:secrets": "node scripts/check-secrets.mjs",

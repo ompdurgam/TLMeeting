@@ -3,7 +3,7 @@
 import { useChange, usePortal } from "@/providers/PortalProvider";
 import { api } from "@/lib/apiClient";
 import { clockTime } from "@/lib/dates";
-import type { DraftParagraph, DraftRow } from "@/types/portal";
+import type { DraftParagraph, DraftRow, PlanSuggestion } from "@/types/portal";
 import { usePrefs } from "@/providers/PreferencesProvider";
 import { useEffect, useRef, useCallback, useMemo, useState } from "react";
 import {
@@ -106,7 +106,7 @@ export default function MinutesReview() {
     paragraphs: paras.map(({ id, section, text, state }) => ({ id, section, text, state })),
     rows: rows
       .filter((r) => r.action.trim())
-      .map(({ id, action, dept, officer, deadline, priority, verified }) => ({
+      .map(({ id, action, dept, officer, deadline, priority, verified, ts, confidence }) => ({
         id,
         action,
         dept,
@@ -114,6 +114,8 @@ export default function MinutesReview() {
         deadline,
         priority,
         verified,
+        ts,
+        confidence,
       })),
   });
 
@@ -130,6 +132,31 @@ export default function MinutesReview() {
     setRedraft(false);
     if (done)
       toast(`AI drafted ${done.data.paragraphs} paragraphs and ${done.data.actions} action points. Verify each one.`);
+  };
+
+  const [suggestions, setSuggestions] = useState<PlanSuggestion[] | null>(null);
+  const [suggesting, setSuggesting] = useState(false);
+  const suggestPlan = async () => {
+    setSuggesting(true);
+    const done = await run(() =>
+      api<{ suggestions: PlanSuggestion[] }>("POST", "/proceedings/suggest", {
+        existing: rows.map((r) => r.action.trim()).filter(Boolean),
+      }),
+    );
+    setSuggesting(false);
+    if (!done) return;
+    setSuggestions(done.data.suggestions);
+    if (!done.data.suggestions.length) toast("No missing actions found. The draft covers what was discussed.");
+  };
+  const addSuggestions = (picked: PlanSuggestion[]) => {
+    setRows((all) => {
+      let next = all;
+      for (const s of picked)
+        next = [...next, { action: s.action, dept: s.dept, officer: s.officer, deadline: s.deadline, priority: s.priority, confidence: s.confidence, ts: s.ts, id: newId(next), verified: false }];
+      return next;
+    });
+    setSuggestions((list) => list?.filter((x) => !picked.includes(x)) ?? null);
+    toast(`${picked.length} suggested action${picked.length === 1 ? "" : "s"} added. Verify each one.`);
   };
 
   const send = () => {
@@ -623,29 +650,110 @@ export default function MinutesReview() {
             </div>
 
             {!sent && (
-              <Button
-                size="s"
-                variant="secondary"
-                icon={Plus}
-                onClick={() =>
-                  setRows((all) => [
-                    ...all,
-                    {
-                      id: newId(all),
-                      action: "",
-                      dept: "",
-                      officer: "",
-                      deadline: "",
-                      priority: "Normal",
-                      confidence: "High",
-                      ts: "00:00:00",
-                      verified: false,
-                    },
-                  ])
-                }
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="s"
+                  variant="secondary"
+                  icon={Plus}
+                  onClick={() =>
+                    setRows((all) => [
+                      ...all,
+                      {
+                        id: newId(all),
+                        action: "",
+                        dept: "",
+                        officer: "",
+                        deadline: "",
+                        priority: "Normal",
+                        confidence: "High",
+                        ts: "00:00:00",
+                        verified: false,
+                      },
+                    ])
+                  }
+                >
+                  Add action point
+                </Button>
+                {ai && (
+                  <Button size="s" variant="ai" icon={Sparkles} loading={suggesting} onClick={suggestPlan}>
+                    Suggest action plan
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {!sent && suggestions && suggestions.length > 0 && (
+              <section
+                aria-label="Suggested action plan"
+                className="flex flex-col gap-3 rounded-xl border border-ai-border bg-ai-bg/20 p-4"
               >
-                Add action point
-              </Button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="inline-flex items-center gap-2 text-sm font-bold text-t1">
+                      <AiBadge compact /> Suggested action plan
+                    </span>
+                    <span className="text-xs text-t2">
+                      Matters raised in the meeting that have no action point yet. The Chair did not give these as
+                      instructions: add only what the Chair would agree to.
+                    </span>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="s" icon={Plus} onClick={() => addSuggestions(suggestions)}>
+                      Add all
+                    </Button>
+                    <Button size="s" variant="ghost" icon={X} onClick={() => setSuggestions(null)}>
+                      Dismiss all
+                    </Button>
+                  </div>
+                </div>
+                <ol className="flex flex-col gap-2">
+                  {suggestions.map((s) => (
+                    <li
+                      key={`${s.ts}${s.action}`}
+                      className="flex flex-col gap-2 rounded-lg border border-bd bg-surface p-3 sm:flex-row sm:items-start sm:justify-between"
+                    >
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <p className="text-sm font-medium text-t1">{s.action}</p>
+                        <p className="text-xs text-t2">{s.reason}</p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-t2">
+                          <span>
+                            Dept:{" "}
+                            <strong className="text-t1">
+                              {departments.find((d) => d.id === s.dept)?.short ?? "Not clear"}
+                            </strong>
+                          </span>
+                          <span>
+                            Deadline: <strong className="text-t1">{s.deadline || "Not given"}</strong>
+                          </span>
+                          <span>
+                            Priority: <strong className="text-t1">{s.priority}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setPos(toSec(s.ts))}
+                            className="font-mono font-semibold text-primary-600 hover:underline cursor-pointer"
+                          >
+                            {s.ts} ▶
+                          </button>
+                          <ConfidenceMeter level={s.confidence} />
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 gap-2">
+                        <Button size="s" variant="secondary" icon={Plus} onClick={() => addSuggestions([s])}>
+                          Add
+                        </Button>
+                        <Button
+                          size="s"
+                          variant="ghost"
+                          icon={X}
+                          aria-label={`Dismiss: ${s.action}`}
+                          onClick={() => setSuggestions((list) => list?.filter((x) => x !== s) ?? null)}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             )}
           </div>
 

@@ -57,10 +57,13 @@ export const meetingReschedule = z.object({
 });
 export type MeetingReschedule = z.infer<typeof meetingReschedule>;
 
+/** The action points already in the draft, so the AI suggests only what is missing */
+export const planSuggest = z.object({ existing: z.array(z.string().max(1000)).max(100).default([]) });
 export const draftSave = z.object({
   paragraphs: z.array(z.object({ id, section: text(255), text: text(5000), state: z.enum(["pending", "accepted", "rejected"]) })).max(100),
   rows: z
-    .array(z.object({ id, action: text(1000), dept: z.union([id, z.literal("")]), officer: z.string().max(120), deadline: z.union([isoDate, z.literal("")]), priority: z.enum(["Normal", "High", "Urgent"]), verified: z.boolean() }))
+    // ts and confidence are kept only when a row is first saved: an AI suggestion keeps its source line and its confidence
+    .array(z.object({ id, action: text(1000), dept: z.union([id, z.literal("")]), officer: z.string().max(120), deadline: z.union([isoDate, z.literal("")]), priority: z.enum(["Normal", "High", "Urgent"]), verified: z.boolean(), ts: z.string().regex(/^\d{2}:\d{2}:\d{2}$/).optional(), confidence: z.enum(["High", "Medium", "Low"]).optional() }))
     .max(300),
 });
 export type DraftSave = z.infer<typeof draftSave>;

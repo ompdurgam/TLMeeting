@@ -12,6 +12,7 @@ import { aiProvider } from "@/server/integrations/ai";
 import { adminRepository } from "@/server/repositories/adminRepository";
 import { auditRepository } from "@/server/repositories/auditRepository";
 import { departmentRepository } from "@/server/repositories/departmentRepository";
+import { holidayRepository } from "@/server/repositories/holidayRepository";
 import { officeRepository } from "@/server/repositories/officeRepository";
 import { settingsRepository } from "@/server/repositories/settingsRepository";
 import type { chairAuthorise } from "@/server/validation/schemas";
@@ -19,12 +20,13 @@ import type { AdminData, AiSettings } from "@/types/portal";
 import { timestamp } from "./clock";
 
 export async function loadAdmin(ctx: Context): Promise<AdminData> {
-  const [users, offices, counts, authorised, departments, templates, limits, audit, ai, templateSample, sessions, queued, storedBytes] = await Promise.all([
+  const [users, offices, counts, authorised, departments, departmentNames, templates, limits, audit, ai, templateSample, sessions, queued, storedBytes] = await Promise.all([
     adminRepository.users(),
     officeRepository.list(),
     departmentRepository.counts(),
     adminRepository.authorisations(),
     departmentRepository.list(ctx.office.id),
+    departmentRepository.names(),
     adminRepository.templates(),
     adminRepository.limits(),
     auditRepository.list(ctx.office.id, { samples: demoMode(), limit: 1000 }),
@@ -36,18 +38,20 @@ export async function loadAdmin(ctx: Context): Promise<AdminData> {
   ]);
   const provider = aiProvider();
   const rows = offices.map((o) => ({ key: o.id, designation: o.designation, officer: o.officer, level: o.level, jurisdiction: o.jurisdiction, reportsTo: o.reportsTo, departments: Number(counts.find((c) => c.office === o.id)?.n ?? 0) }));
+  const holidaysRead = await holidayRepository.fetchedAt(new Date().getFullYear()).catch(() => ({ at: null }));
   const places = await Promise.all(offices.map(async (o) => ({ id: o.id, designation: o.designation, departments: (await departmentRepository.list(o.id)).map(({ id, name }) => ({ id, name })) })));
   // Only what is really connected. Gateways that need an agreement are listed as not connected.
   const integrations = [
     { name: "Database", desc: "MySQL, where every record is kept", connected: true, note: "Answering" },
     { name: "AI service", desc: "Ask AI, drafts, insights and transcription", connected: provider.configured, note: provider.configured ? `${provider.label} · ${provider.model}` : "Add the AI settings on the server" },
     { name: "Bhashini", desc: "Hindi for text outside the glossary", connected: bhashiniConfigured(), note: bhashiniConfigured() ? "Key set" : "Add the Bhashini key on the server" },
+    { name: "Holiday calendar", desc: "Government of Chhattisgarh holidays from cgstate.gov.in, on the Meetings calendar", connected: !!holidaysRead.at, note: holidaysRead.at ? `Read ${holidaysRead.at} by npm run holidays:sync` : "Not read yet: run npm run holidays:sync on the server" },
     { name: "Parichay", desc: "Government single sign-on", connected: false, note: "Needs NIC onboarding" },
     { name: "WhatsApp and SMS", desc: "Reminders outside the portal", connected: false, note: `${queued} messages waiting` },
     { name: "eSign", desc: "Aadhaar eSign or DSC for proceedings", connected: false, note: "Approval is recorded in the portal" },
     { name: "e-Office", desc: "File numbers and noting", connected: false, note: "File numbers are typed in" },
   ];
-  return { aiService: { label: provider.label, model: provider.model, configured: provider.configured }, users, offices: [...rows, ...authorised], places, departments, templates, limits, integrations, audit, ai, templateSample: templateSample ?? {}, health: { upSince: new Date(Date.now() - process.uptime() * 1000).toISOString(), sessions, queued, storedBytes } };
+  return { aiService: { label: provider.label, model: provider.model, configured: provider.configured }, users, offices: [...rows, ...authorised], places, departments, departmentNames, templates, limits, integrations, audit, ai, templateSample: templateSample ?? {}, health: { upSince: new Date(Date.now() - process.uptime() * 1000).toISOString(), sessions, queued, storedBytes } };
 }
 
 const log = async (ctx: Context, what: string, target: string, before?: string, after?: string) => auditRepository.add(ctx.office.id, { at: await timestamp(), who: ctx.who, what, target, before, after });

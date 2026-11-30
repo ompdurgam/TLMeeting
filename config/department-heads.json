@@ -1,0 +1,392 @@
+{
+  "asOf": "2026-11-30",
+  "source": "https://dprcg.gov.in/pages/1654682692/secretary",
+  "promotions": "https://egov.eletsonline.com/2026/11/chhattisgarh-promotes-four-ias-officers-to-acs-and-principal/",
+  "chiefSecretary": "Vikas Sheel",
+  "departments": [
+    {
+      "sno": 1,
+      "department": "Energy Department",
+      "head": "Subodh Kumar Singh",
+      "headRank": "Additional Chief Secretary",
+      "secretary": "Saransh Mittar",
+      "note": "Head promoted to ACS on 19 Nov 2026; Secretary is also CEO, CREDA"
+    },
+    {
+      "sno": 2,
+      "department": "Panchayat and Rural Development Department",
+      "head": "Richa Sharma",
+      "headRank": "Additional Chief Secretary",
+      "secretary": "Bhim Singh",
+      "note": null
+    },
+    {
+      "sno": 3,
+      "department": "Revenue and Disaster Management Department",
+      "head": "Shammi Abidi",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 4,
+      "department": "Urban Administration Department",
+      "head": "Sonmani Bora",
+      "headRank": "Principal Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 5,
+      "department": "Food, Civil Supplies and Consumer Protection Department",
+      "head": "Reena Babasaheb Kangale",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 6,
+      "department": "Cooperation Department",
+      "head": "Dr. C.R. Prasanna",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 7,
+      "department": "Home Department",
+      "head": "Niharika Barik",
+      "headRank": "Additional Chief Secretary",
+      "secretary": "Himshikhar Gupta",
+      "note": "Head promoted to ACS on 19 Nov 2026"
+    },
+    {
+      "sno": 8,
+      "department": "Jail Department",
+      "head": "Niharika Barik",
+      "headRank": "Additional Chief Secretary",
+      "secretary": "Himshikhar Gupta",
+      "note": "Head promoted to ACS on 19 Nov 2026"
+    },
+    {
+      "sno": 9,
+      "department": "Agriculture Development, Farmers' Welfare and Biotechnology Department",
+      "head": "Pardeshi Siddharth Komal",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 10,
+      "department": "Horticulture Department",
+      "head": "Pardeshi Siddharth Komal",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 11,
+      "department": "Animal Husbandry Department",
+      "head": "Pardeshi Siddharth Komal",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": "Listed on the source as Livestock Development (पशुधन विकास)"
+    },
+    {
+      "sno": 12,
+      "department": "Fisheries Department",
+      "head": "Pardeshi Siddharth Komal",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 13,
+      "department": "School Education Department",
+      "head": "Dr. Kamalpreet Singh",
+      "headRank": "Principal Secretary",
+      "secretary": null,
+      "note": "Promoted to Principal Secretary on 19 Nov 2026"
+    },
+    {
+      "sno": 14,
+      "department": "Labour Department",
+      "head": "Himshikhar Gupta",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 15,
+      "department": "Public Health Engineering Department",
+      "head": "Mohammad Kaiser Abdulhaq",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 16,
+      "department": "Public Health and Family Welfare Department",
+      "head": "Amit Kataria",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 17,
+      "department": "Medical Education Department",
+      "head": "Amit Kataria",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 18,
+      "department": "Social Welfare Department",
+      "head": "Shahla Nigar",
+      "headRank": "Principal Secretary",
+      "secretary": null,
+      "note": "Additional charge"
+    },
+    {
+      "sno": 19,
+      "department": "Public Works Department",
+      "head": "Mukesh Kumar Bansal",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 20,
+      "department": "Women and Child Development Department",
+      "head": "Shahla Nigar",
+      "headRank": "Principal Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 21,
+      "department": "Village Industries Department",
+      "head": "Rajesh Singh Rana",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 22,
+      "department": "Culture Department",
+      "head": "Dr. S. Bharathidasan",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": "Additional charge"
+    },
+    {
+      "sno": 23,
+      "department": "Religious Trusts and Endowments Department",
+      "head": "Dr. S. Bharathidasan",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": "Additional charge"
+    },
+    {
+      "sno": 24,
+      "department": "Tourism Department",
+      "head": "Dr. S. Bharathidasan",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 25,
+      "department": "Commercial Tax and Excise Department",
+      "head": "Reena Babasaheb Kangale",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": "Commercial Tax (Excise)"
+    },
+    {
+      "sno": 26,
+      "department": "Electronics and Information Technology Department",
+      "head": "Ankit Anand",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 27,
+      "department": "Public Relations Department",
+      "head": "Dr. Rohit Yadav",
+      "headRank": "Principal Secretary",
+      "secretary": null,
+      "note": "Promoted to Principal Secretary on 19 Nov 2026"
+    },
+    {
+      "sno": 28,
+      "department": "Finance Department",
+      "head": "Dr. Rohit Yadav",
+      "headRank": "Principal Secretary",
+      "secretary": "Sheetal Shashwat Verma",
+      "note": "Head promoted to Principal Secretary on 19 Nov 2026; Sheetal Shashwat Verma is Special Secretary"
+    },
+    {
+      "sno": 29,
+      "department": "Transport Department",
+      "head": "S. Prakash",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": "Also Transport Commissioner; confirmed on cgtransport.gov.in"
+    },
+    {
+      "sno": 30,
+      "department": "Sports and Youth Welfare Department",
+      "head": "Yashwant Kumar",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": "Also Chief Electoral Officer"
+    },
+    {
+      "sno": 31,
+      "department": "Law and Legislative Affairs Department",
+      "head": "Sushma Sawant",
+      "headRank": "Principal Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 32,
+      "department": "Parliamentary Affairs Department",
+      "head": "S. Prakash",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 33,
+      "department": "Water Resources Department",
+      "head": "Rajesh Sukumar Toppo",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 34,
+      "department": "Forest and Climate Change Department",
+      "head": "Manoj Kumar Pingua",
+      "headRank": "Additional Chief Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 35,
+      "department": "Housing and Environment Department",
+      "head": "Ankit Anand",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 36,
+      "department": "Civil Aviation Department",
+      "head": "Mukesh Kumar Bansal",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 37,
+      "department": "Mineral Resources Department",
+      "head": "P. Dayanand",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 38,
+      "department": "Commerce and Industry Department",
+      "head": "Rajat Kumar",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 39,
+      "department": "Commercial Tax Registration Department",
+      "head": "Bhuvanesh Yadav",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 40,
+      "department": "Commercial Taxes (GST) Department",
+      "head": "Mukesh Kumar Bansal",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": "Commercial Tax excluding Excise and Registration"
+    },
+    {
+      "sno": 41,
+      "department": "Science and Technology Department",
+      "head": "Sonmani Bora",
+      "headRank": "Principal Secretary",
+      "secretary": null,
+      "note": "Additional charge"
+    },
+    {
+      "sno": 42,
+      "department": "Higher Education Department",
+      "head": "Avinash Champawat",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 43,
+      "department": "Skill Development, Technical Education and Employment Department",
+      "head": "Dr. Basavaraju S.",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 44,
+      "department": "Planning, Economics & Statistics and 20-Point Programme Implementation Department",
+      "head": "Bhuvanesh Yadav",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": null
+    },
+    {
+      "sno": 45,
+      "department": "General Administration Department",
+      "head": "Avinash Champawat",
+      "headRank": "Secretary",
+      "secretary": "Rajat Kumar",
+      "note": "Both are listed for General Administration"
+    },
+    {
+      "sno": 46,
+      "department": "Tribal Development Department",
+      "head": "Bhuvanesh Yadav",
+      "headRank": "Secretary",
+      "secretary": "D. Rahul Venkat",
+      "note": "Additional charge; D. Rahul Venkat is Commissioner, Tribal and SC Development"
+    },
+    {
+      "sno": 47,
+      "department": "Scheduled Caste Development Department",
+      "head": "Bhuvanesh Yadav",
+      "headRank": "Secretary",
+      "secretary": "D. Rahul Venkat",
+      "note": "Additional charge; D. Rahul Venkat is Commissioner, Tribal and SC Development"
+    },
+    {
+      "sno": 48,
+      "department": "Backward Classes and Minority Welfare Department",
+      "head": "Bhuvanesh Yadav",
+      "headRank": "Secretary",
+      "secretary": null,
+      "note": "Additional charge"
+    }
+  ]
+}

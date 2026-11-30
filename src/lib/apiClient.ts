@@ -20,7 +20,7 @@ export const setApiOffice = (id: string) => {
 const TIMEOUT_MS = 20_000;
 // A local AI model can take minutes; the server decides when to give up (AI_TIMEOUT_SECONDS)
 const AI_TIMEOUT_MS = 310_000;
-const AI_PATHS = /^\/(ask|proceedings\/generate|insights\/refresh|live\/detect|voice\/)/;
+const AI_PATHS = /^\/(ask|proceedings\/(generate|suggest)|insights\/refresh|live\/detect|voice\/)/;
 
 async function readReply<T>(response: Response, failure: string): Promise<T> {
   const reply = (await response.json().catch(() => null)) as { data?: T; error?: { code: string; message: string; requestId?: string } } | null;

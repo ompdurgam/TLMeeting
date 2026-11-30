@@ -12,7 +12,7 @@ import { departmentRepository } from "@/server/repositories/departmentRepository
 import { meetingRepository } from "@/server/repositories/meetingRepository";
 import { recordRepository } from "@/server/repositories/recordRepository";
 import { settingsRepository } from "@/server/repositories/settingsRepository";
-import type { AiSettings, AskAnswer, Detection, Insight } from "@/types/portal";
+import type { AiSettings, AskAnswer, Detection, Insight, PlanSuggestion } from "@/types/portal";
 import { timestamp, today } from "./clock";
 import { requireLive } from "./sessionService";
 
@@ -121,6 +121,50 @@ In Hindi use these terms: ${HINDI_TERMS}.
     await auditRepository.add(id, { at, who: ctx.who, what: `Draft proceedings written by AI (${ai.label})`, target: `Meeting #${lastNo}`, after: `${paragraphs.length} paragraphs, ${rows.length} action points` }, db);
   });
   return { paragraphs: paragraphs.length, actions: rows.length };
+}
+
+/* ---------- Suggested action plan for the draft proceedings ---------- */
+/** Follow-up actions for matters that were discussed but given no clear instruction.
+ *  Nothing is stored: the reviewer adds each suggestion to the draft or leaves it. */
+export async function suggestActionPlan(existing: string[], ctx: Context): Promise<{ suggestions: PlanSuggestion[] }> {
+  await requireAi();
+  const { id, lastNo } = ctx.office;
+  const [{ list }, lines, meetings] = await Promise.all([deptNames(id), recordRepository.spoken(id), meetingRepository.list(id)]);
+  const meeting = meetings.find((m) => m.no === lastNo);
+  if (!meeting || meeting.proceedings !== "review") throw new ConflictError("This draft has already been sent to the Chair.");
+  if (!lines.length) throw new ConflictError("There is no transcript for this meeting.");
+
+  const reply = await generate({
+    system: `${RULES}
+You review the draft proceedings of one meeting and suggest an action plan: follow-up actions the draft is missing.
+Suggest an action only for a problem, delay, shortfall or commitment that was raised in the transcript and is not already covered by an action point in the draft.
+Each action is one concrete step a department can be held to, in the imperative ("Submit…", "Complete…", "Release…").
+"timestamp" must be copied from the transcript line that raised the matter. "reason" says in one sentence what was said that needs this action.
+"department" must be one of the ids listed, or "" if it is not clear who is responsible.
+"deadline" is YYYY-MM-DD. Use a date only when one was spoken or follows from what was said; otherwise "". Mark confidence honestly. Suggest nothing rather than guess.`,
+    prompt: `Meeting date ${meeting.date}, a ${weekday(meeting.date)}. Departments: ${list.map((d) => `${d.id} = ${d.name}`).join("; ")}.
+Action points already in the draft:
+${records(existing.length ? existing.map((a, i) => `${i + 1}. ${a}`) : ["(none)"])}
+Transcript:
+${records(lines.map((l) => `${l.t} | ${l.des}: ${unnamed(l.text)}`))}`,
+    schema: z.object({
+      actions: z.array(z.object({ action: z.string(), reason: z.string(), department: z.string(), deadline: z.string(), priority: z.enum(["Normal", "High", "Urgent"]), confidence, timestamp: z.string() })).max(20),
+    }),
+  });
+
+  const times = new Set(lines.map((l) => l.t));
+  const source = `${meeting.date} ${lines.map((l) => l.text).join(" ")}`;
+  const same = (a: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const have = new Set(existing.map(same));
+  const kept = reply.actions.filter((a) => a.action.trim() && times.has(a.timestamp) && !have.has(same(a.action)) && !unsupportedFigures(a.action.replace(/\d{1,2}-\d{1,2}-\d{4}/g, ""), source).length);
+  const suggestions = kept.map((a) => {
+    const dept = list.find((d) => d.id === a.department);
+    const valid = /^\d{4}-\d{2}-\d{2}$/.test(a.deadline) && !Number.isNaN(Date.parse(a.deadline)) && dayNumber(toDmy(a.deadline)) >= dayNumber(meeting.date);
+    // A suggestion was not spoken as an instruction, so it is never more than Medium
+    const level = !dept || !valid || a.confidence === "Low" ? ("Low" as const) : ("Medium" as const);
+    return { action: a.action.trim(), reason: a.reason.trim(), dept: dept?.id ?? "", officer: dept?.hod ?? "", deadline: valid ? a.deadline : "", priority: a.priority, confidence: level, ts: a.timestamp };
+  });
+  return { suggestions };
 }
 
 /* ---------- Insights on the Chair's dashboard ---------- */
