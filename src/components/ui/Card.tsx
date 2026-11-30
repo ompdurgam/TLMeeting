@@ -274,10 +274,10 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4 pb-1">
+    <div className="flex flex-col gap-3 pb-1 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         {crumbs && crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-t2">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-t2">
             {crumbs.map((c, i) => (
               <span key={i} className="inline-flex items-center gap-1.5">
                 {i > 0 && <span className="text-t3">/</span>}
@@ -294,13 +294,13 @@ export function PageHeader({
             ))}
           </nav>
         )}
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight text-t1">{title}</h1>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-t1">{title}</h1>
           {status}
         </div>
         {description && <p className="text-sm text-t2 max-w-3xl">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">{actions}</div>}
     </div>
   );
 }
