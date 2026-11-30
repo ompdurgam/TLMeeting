@@ -1,6 +1,6 @@
 # Ubuntu Deployment Guide — TL Meeting Management Portal
 
-This guide covers deploying **TL Meeting Management Portal** (`tl-portal`) on an **Ubuntu 22.04 / 24.04 LTS** server with **Node.js (>= 22.15)**, **MySQL 8**, **systemd**, and **Nginx + HTTPS**.
+This guide covers deploying **TL Meeting Management Portal** (`tl-portal`) on an **Ubuntu 22.04 / 24.04 LTS** server with **Node.js (>= 22.15)**, **MySQL 8**, **PM2**, and **Nginx + HTTPS**.
 
 ---
 
@@ -136,51 +136,34 @@ npm run build
 
 ---
 
-## 6. Configure `systemd` Service
+## 6. Configure PM2 Process Manager
 
-Create `/etc/systemd/system/tl-portal.service`:
-
-```bash
-sudo nano /etc/systemd/system/tl-portal.service
-```
-
-```ini
-[Unit]
-Description=TL Meeting Management Portal (Next.js)
-After=network.target mysql.service
-Requires=mysql.service
-
-[Service]
-Type=simple
-User=www-data
-Group=www-data
-WorkingDirectory=/opt/tl-portal
-Environment=NODE_ENV=production
-Environment=PORT=3000
-ExecStart=/usr/bin/npm run start
-Restart=always
-RestartSec=5
-StandardOutput=journal
-StandardError=journal
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Set ownership and start the service:
+Install PM2 globally:
 
 ```bash
-sudo chown -R www-data:www-data /opt/tl-portal
-sudo systemctl daemon-reload
-sudo systemctl enable tl-portal
-sudo systemctl start tl-portal
-sudo systemctl status tl-portal
+sudo npm install -g pm2
 ```
 
-Check logs anytime with:
+> **If migrating from an existing `systemd` service:** stop and disable it first so port `3000` is free:
+> ```bash
+> sudo systemctl stop tl-portal
+> sudo systemctl disable tl-portal
+> ```
+
+Start the application using [`ecosystem.config.cjs`](ecosystem.config.cjs), save the process list, and configure PM2 to start on server boot:
 
 ```bash
-sudo journalctl -u tl-portal -f
+cd /opt/tl-portal
+pm2 start ecosystem.config.cjs
+pm2 save
+pm2 startup
+```
+
+Run the `sudo env PATH=...` command that `pm2 startup` prints, then verify:
+
+```bash
+pm2 status
+pm2 logs tl-portal
 ```
 
 ---
@@ -242,10 +225,10 @@ Run a manual backup (stored in `BACKUP_DIR`):
 
 ```bash
 cd /opt/tl-portal
-sudo -u www-data npm run db:backup
+npm run db:backup
 ```
 
-To automate daily backups at 2:00 AM via cron (`sudo crontab -u www-data -e`):
+To automate daily backups at 2:00 AM via cron (`crontab -e`):
 
 ```cron
 0 2 * * * cd /opt/tl-portal && /usr/bin/npm run db:backup >> /opt/tl-portal/backups/cron.log 2>&1
@@ -255,22 +238,20 @@ To restore a backup:
 
 ```bash
 cd /opt/tl-portal
-sudo -u www-data npm run db:restore -- backups/<backup-file>.sql.gz
+npm run db:restore -- backups/<backup-file>.sql.gz
 ```
 
 ### Updating the Application
 
-Run `git pull`, `npm ci`, `db:migrate`, and `build` with `sudo` (because `www-data` has no writable home directory for npm's cache), then restore `www-data` ownership before restarting the service:
+Pull the latest code, install dependencies, run migrations, rebuild, and zero-downtime reload PM2:
 
 ```bash
 cd /opt/tl-portal
-sudo git config --global --add safe.directory /opt/tl-portal
-sudo git pull origin main
-sudo npm ci
-sudo npm run db:migrate
-sudo npm run build
-sudo chown -R www-data:www-data /opt/tl-portal
-sudo systemctl restart tl-portal
+git pull origin main
+npm ci
+npm run db:migrate
+npm run build
+pm2 reload tl-portal
 ```
 
 ---
@@ -279,23 +260,21 @@ sudo systemctl restart tl-portal
 
 If the portal fails to start or Nginx shows the default welcome page, check these common issues:
 
-1. **`sh: 1: next: not found` (`status=127` in `journalctl -u tl-portal`) or `dubious ownership` in Git**
-   - Running `sudo -u www-data npm ci` fails because `www-data` has no writable home directory (`/var/www`), leaving `node_modules/.bin/next` missing. Always run `npm ci` and `npm run build` with `sudo` and then restore `www-data` ownership:
+1. **PM2 process crashes or `EADDRINUSE: address already in use :::3000`**
+   - Check `pm2 logs tl-portal` for startup errors. If port `3000` is still held by an old `systemd` service, stop and disable it, then restart PM2:
      ```bash
-     cd /opt/tl-portal
-     sudo git config --global --add safe.directory /opt/tl-portal
-     sudo npm ci
-     sudo npm run build
-     sudo chown -R www-data:www-data /opt/tl-portal
-     sudo systemctl restart tl-portal
+     sudo systemctl stop tl-portal && sudo systemctl disable tl-portal
+     pm2 restart tl-portal
      ```
 
-2. **Stray `ini` line in `/etc/systemd/system/tl-portal.service`**
-   - Ensure line 1 of `/etc/systemd/system/tl-portal.service` starts directly with `[Unit]` (no stray `ini` text):
+2. **Missing `node_modules` or `dubious ownership` in Git**
+   - Ensure `/opt/tl-portal` is owned by your deploy user (not `root` or `www-data`), then reinstall and rebuild:
      ```bash
-     sudo sed -i '1{/^ini$/d}' /etc/systemd/system/tl-portal.service
-     sudo systemctl daemon-reload
-     sudo systemctl restart tl-portal
+     sudo chown -R $USER:$USER /opt/tl-portal
+     cd /opt/tl-portal
+     npm ci
+     npm run build
+     pm2 reload tl-portal
      ```
 
 3. **Nginx shows the default welcome page or fails `nginx -t` (`unknown directive "nginx"`)**
@@ -312,10 +291,10 @@ If the portal fails to start or Nginx shows the default welcome page, check thes
    - Note: Once `db:migrate` runs, the database is stamped with that `APP_ENV` (`This database belongs to <env>, but APP_ENV is <other>` if changed later).
 
 5. **File uploads larger than 1 MB fail (`client intended to send too large body` in Nginx)**
-   - Ensure `server_name` in `/etc/nginx/sites-available/tl-portal` ends with a semicolon (`server_name _;` or your domain) so `client_max_body_size 10M;` is parsed properly, and ensure `/opt/tl-portal/.uploads` exists and is owned by `www-data:www-data`:
+   - Ensure `server_name` in `/etc/nginx/sites-available/tl-portal` ends with a semicolon (`server_name _;` or your domain) so `client_max_body_size 10M;` is parsed properly, and ensure `/opt/tl-portal/.uploads` exists and is writable by the PM2 user:
      ```bash
      sudo mkdir -p /opt/tl-portal/.uploads
-     sudo chown -R www-data:www-data /opt/tl-portal/.uploads
+     sudo chown -R $USER:$USER /opt/tl-portal/.uploads
      sudo nginx -t && sudo systemctl reload nginx
      ```
 
